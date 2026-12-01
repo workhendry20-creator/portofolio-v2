@@ -1,0 +1,73 @@
+---
+---
+
+<footer class="site-footer">
+  <span class="copyright mono">© 2026 Hendry Bambang Siswanto</span>
+  <div class="footer-right">
+    <button type="button" class="cmd-trigger mono" id="footer-cmd-btn" aria-label="Open command palette">
+      ⌘K MENU
+    </button>
+    <a href="#hero" class="back-to-top mono">BACK TO TOP ↑</a>
+  </div>
+</footer>
+
+<script>
+  document.getElementById('footer-cmd-btn')?.addEventListener('click', () => {
+    window.dispatchEvent(new CustomEvent('open-command-palette'));
+  });
+</script>
+
+<style>
+  .site-footer {
+    width: 100%;
+    border-top: 1px solid var(--border-hairline);
+    padding: 22px var(--container-px) 88px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    background-color: var(--bg-primary);
+  }
+
+  .copyright,
+  .footer-note {
+    font-size: 10px;
+    letter-spacing: 0.8px;
+    color: var(--ink-secondary);
+  }
+
+  .footer-right {
+    display: inline-flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .cmd-trigger {
+    font-size: 10px;
+    letter-spacing: 0.8px;
+    color: var(--ink-secondary);
+    padding: 4px 8px;
+    border-radius: 6px;
+    background-color: var(--vy-panel);
+  }
+
+  .cmd-trigger:hover {
+    color: var(--ink-primary);
+  }
+
+  .back-to-top {
+    font-size: 10px;
+    letter-spacing: 0.8px;
+    color: var(--ink-primary);
+  }
+
+  @media (max-width: 768px) {
+    .site-footer {
+      flex-direction: column;
+      align-items: flex-start;
+      padding: 18px var(--container-px);
+      gap: 6px;
+    }
+  }
+</style>

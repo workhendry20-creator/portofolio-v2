@@ -1,0 +1,302 @@
+---
+import Icon from './Icon.astro';
+import { PROJECTS } from '../data/portfolio';
+
+const SECTION_COMMANDS = [
+  { label: 'Overview', meta: 'Section', href: '#hero', icon: 'home' },
+  { label: 'About', meta: '01 / Section', href: '#about', icon: 'user' },
+  { label: 'Selected work', meta: '02 / Section', href: '#work', icon: 'folder' },
+  { label: "Where I've worked", meta: '03 / Section', href: '#experience', icon: 'briefcase' },
+  { label: 'Tools I use', meta: 'Expertise', href: '#expertise', icon: 'wrench' },
+  { label: 'Shipping in public', meta: 'GitHub 444', href: '#shipping', icon: 'github' },
+  { label: 'Contact', meta: 'Bandung, ID', href: '#contact', icon: 'at-sign' },
+] as const;
+---
+
+<div class="cmd-backdrop" id="cmd-backdrop" hidden></div>
+<div
+  class="cmd-shell"
+  id="cmd-palette"
+  role="dialog"
+  aria-modal="true"
+  aria-label="Command palette"
+  hidden
+>
+  <div class="cmd-card">
+    <div class="cmd-input-row">
+      <Icon name="search" size={16} />
+      <input
+        type="text"
+        id="cmd-input"
+        class="cmd-input"
+        placeholder="Jump to section, open project case study, or run action..."
+        autocomplete="off"
+      />
+      <kbd class="cmd-kbd mono">ESC</kbd>
+    </div>
+
+    <div class="cmd-list" id="cmd-list">
+      <p class="cmd-group mono">ACTIONS</p>
+      <button type="button" class="cmd-item" data-cmd="chat">
+        <span class="cmd-item-left">
+          <Icon name="messages-square" size={15} />
+          <span>Ask Hendry in Chat</span>
+        </span>
+        <span class="cmd-meta mono">Pop-up</span>
+      </button>
+      <button type="button" class="cmd-item" data-cmd="cv">
+        <span class="cmd-item-left">
+          <Icon name="download" size={15} />
+          <span>Preview / Download CV (PDF)</span>
+        </span>
+        <span class="cmd-meta mono">Resume</span>
+      </button>
+      <button type="button" class="cmd-item" data-cmd="copy-email">
+        <span class="cmd-item-left">
+          <Icon name="copy" size={15} />
+          <span id="cmd-copy-label">Copy email (workhendry20@gmail.com)</span>
+        </span>
+        <span class="cmd-meta mono">Clipboard</span>
+      </button>
+
+      <p class="cmd-group mono">PROJECTS</p>
+      {PROJECTS.map((p, idx) => (
+        <button type="button" class="cmd-item" data-cmd={`project:${idx}`}>
+          <span class="cmd-item-left">
+            <Icon name="folder" size={15} />
+            <span>{p.title}</span>
+          </span>
+          <span class="cmd-meta mono">{p.num} · {p.year}</span>
+        </button>
+      ))}
+
+      <p class="cmd-group mono">SECTIONS</p>
+      {SECTION_COMMANDS.map((sec) => (
+        <button type="button" class="cmd-item" data-cmd={`href:${sec.href}`}>
+          <span class="cmd-item-left">
+            <Icon name={sec.icon} size={15} />
+            <span>{sec.label}</span>
+          </span>
+          <span class="cmd-meta mono">{sec.meta}</span>
+        </button>
+      ))}
+    </div>
+  </div>
+</div>
+
+<script>
+  const backdrop = document.getElementById('cmd-backdrop');
+  const palette = document.getElementById('cmd-palette');
+  const input = document.getElementById('cmd-input') as HTMLInputElement | null;
+  const items = Array.from(document.querySelectorAll<HTMLButtonElement>('#cmd-list .cmd-item'));
+  const copyLabel = document.getElementById('cmd-copy-label');
+
+  function openPalette() {
+    if (!backdrop || !palette) return;
+    backdrop.hidden = false;
+    palette.hidden = false;
+    document.body.style.overflow = 'hidden';
+    if (input) {
+      input.value = '';
+      filterItems('');
+      setTimeout(() => input.focus(), 30);
+    }
+  }
+
+  function closePalette() {
+    if (!backdrop || !palette) return;
+    backdrop.hidden = true;
+    palette.hidden = true;
+    document.body.style.overflow = '';
+  }
+
+  function filterItems(query: string) {
+    const q = query.trim().toLowerCase();
+    items.forEach((btn) => {
+      const match = !q || (btn.textContent?.toLowerCase().includes(q) ?? false);
+      btn.hidden = !match;
+    });
+  }
+
+  async function runCommand(cmd: string) {
+    if (cmd === 'chat') {
+      closePalette();
+      const viewBtn = document.getElementById('view-chat-btn');
+      const popup = document.getElementById('chat-popup');
+      const chatInput = document.getElementById('chat-input') as HTMLInputElement | null;
+      if (popup?.hidden) viewBtn?.click();
+      setTimeout(() => chatInput?.focus(), 80);
+      return;
+    }
+
+    if (cmd === 'cv') {
+      closePalette();
+      window.dispatchEvent(new CustomEvent('open-cv-modal'));
+      return;
+    }
+
+    if (cmd === 'copy-email') {
+      try {
+        await navigator.clipboard.writeText('workhendry20@gmail.com');
+        if (copyLabel) {
+          copyLabel.textContent = 'Copied workhendry20@gmail.com!';
+          setTimeout(() => {
+            copyLabel.textContent = 'Copy email (workhendry20@gmail.com)';
+          }, 1600);
+        }
+      } catch {
+        // ignore clipboard error
+      }
+      setTimeout(closePalette, 500);
+      return;
+    }
+
+    if (cmd.startsWith('project:')) {
+      const idx = Number(cmd.split(':')[1] ?? 0);
+      closePalette();
+      window.dispatchEvent(new CustomEvent('open-project-modal', { detail: { index: idx } }));
+      return;
+    }
+
+    if (cmd.startsWith('href:')) {
+      const target = cmd.slice(5);
+      closePalette();
+      document.querySelector(target)?.scrollIntoView({ behavior: 'smooth' });
+    }
+  }
+
+  input?.addEventListener('input', () => filterItems(input.value));
+  items.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const cmd = btn.dataset.cmd;
+      if (cmd) runCommand(cmd);
+    });
+  });
+
+  backdrop?.addEventListener('click', closePalette);
+  palette?.addEventListener('click', (e) => {
+    if (e.target === palette) closePalette();
+  });
+
+  window.addEventListener('keydown', (e) => {
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+      e.preventDefault();
+      if (palette?.hidden) openPalette();
+      else closePalette();
+    } else if (e.key === 'Escape' && palette && !palette.hidden) {
+      closePalette();
+    }
+  });
+
+  window.addEventListener('open-command-palette', openPalette);
+</script>
+
+<style>
+  .cmd-backdrop {
+    position: fixed;
+    inset: 0;
+    background-color: rgba(10, 10, 10, 0.42);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    z-index: 85;
+  }
+
+  .cmd-shell {
+    position: fixed;
+    inset: 0;
+    z-index: 95;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 12vh 16px 24px;
+  }
+
+  .cmd-backdrop[hidden],
+  .cmd-shell[hidden],
+  .cmd-item[hidden] {
+    display: none;
+  }
+
+  .cmd-card {
+    width: min(560px, 100%);
+    background-color: var(--bg-primary);
+    border: 1px solid var(--border-subtle);
+    border-radius: 20px;
+    box-shadow: 0 24px 60px rgba(10, 10, 10, 0.22);
+    overflow: hidden;
+  }
+
+  .cmd-input-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--border-hairline);
+    color: var(--ink-secondary);
+  }
+
+  .cmd-input {
+    flex: 1;
+    border: none;
+    outline: none;
+    background: transparent;
+    font-family: var(--font-sans);
+    font-size: 14px;
+    color: var(--ink-primary);
+  }
+
+  .cmd-kbd {
+    font-size: 10px;
+    padding: 3px 6px;
+    border-radius: 6px;
+    background-color: var(--vy-panel);
+    color: var(--ink-secondary);
+  }
+
+  .cmd-list {
+    max-height: 360px;
+    overflow-y: auto;
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .cmd-group {
+    font-size: 9.5px;
+    letter-spacing: 1px;
+    color: var(--ink-secondary);
+    padding: 8px 10px 4px;
+  }
+
+  .cmd-item {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 9px 10px;
+    border-radius: 10px;
+    font-size: 13.5px;
+    color: var(--ink-primary);
+    text-align: left;
+    transition: background-color 0.12s ease;
+  }
+
+  .cmd-item:hover,
+  .cmd-item:focus-visible {
+    background-color: var(--vy-panel);
+    outline: none;
+  }
+
+  .cmd-item-left {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .cmd-meta {
+    font-size: 10px;
+    color: var(--ink-secondary);
+  }
+</style>

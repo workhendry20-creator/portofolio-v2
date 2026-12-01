@@ -1,0 +1,496 @@
+---
+import Icon from './Icon.astro';
+
+const MOBILE_PAGE_LINKS = [
+  { label: 'Profile', href: '#hero', icon: 'user', active: true },
+  { label: 'About', href: '#about', icon: 'pen-tool', active: false },
+  { label: 'Selected work', href: '#work', icon: 'folder', active: false },
+  { label: "Where I've worked", href: '#experience', icon: 'briefcase', active: false },
+  { label: 'Tools I use', href: '#expertise', icon: 'wrench', active: false },
+  { label: 'Shipping in public', href: '#shipping', icon: 'github', active: false },
+  { label: 'Find me on', href: '#contact', icon: 'at-sign', active: false },
+] as const;
+---
+
+<header class="site-nav">
+  <!-- Desktop Brand -->
+  <a href="#hero" class="brand desktop-only">
+    <span class="brand-avatar">
+      <img src="/images/avatar.webp" alt="Hendry Bambang" width="32" height="32" />
+    </span>
+    <span class="brand-name">Hendry Bambang</span>
+  </a>
+
+  <!-- Desktop CTA -->
+  <a href="#contact" class="nav-cta desktop-only">
+    <span>Let's talk</span>
+    <Icon name="arrow-up-right" size={13} />
+  </a>
+
+  <!-- Mobile Top Bar (matches mobile reference) -->
+  <div class="mobile-bar">
+    <a href="#hero" class="mobile-monogram mono" aria-label="Hendry Bambang Home">HB</a>
+
+    <a href="#hero" class="mobile-identity-pill">
+      <span class="mobile-pill-avatar">
+        <img src="/images/avatar.webp" alt="Hendry Bambang" width="22" height="22" />
+      </span>
+      <span class="mobile-pill-name">Hendry Bambang</span>
+    </a>
+
+    <div class="mobile-bar-actions">
+      <button
+        type="button"
+        class="mobile-add-btn"
+        id="mobile-ask-trigger"
+        aria-label="Ask Hendry"
+        title="Ask Hendry"
+      >
+        <Icon name="plus" size={17} />
+      </button>
+      <button
+        type="button"
+        class="mobile-menu-btn"
+        id="mobile-menu-open"
+        aria-label="Open navigation menu"
+        aria-expanded="false"
+        aria-controls="mobile-drawer"
+      >
+        <Icon name="menu" size={20} />
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- Mobile Bottom Sheet Drawer -->
+<div class="mobile-drawer-backdrop" id="mobile-drawer-backdrop" hidden></div>
+<aside
+  class="mobile-drawer"
+  id="mobile-drawer"
+  aria-label="Mobile page navigation"
+  aria-hidden="true"
+  hidden
+>
+  <div class="drawer-handle" aria-hidden="true"></div>
+
+  <div class="drawer-head">
+    <div class="drawer-profile">
+      <span class="drawer-avatar">
+        <img src="/images/avatar.webp" alt="Hendry Bambang" width="38" height="38" />
+      </span>
+      <div>
+        <p class="drawer-name">Hendry Bambang</p>
+        <p class="drawer-status">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span>Open for junior roles</span>
+        </p>
+      </div>
+    </div>
+
+    <button type="button" class="drawer-close" id="mobile-menu-close" aria-label="Close menu">
+      <Icon name="x" size={18} />
+    </button>
+  </div>
+
+  <p class="drawer-section-label mono">ON THIS PAGE</p>
+
+  <nav class="drawer-nav" aria-label="Sections on this page">
+    {MOBILE_PAGE_LINKS.map((item) => (
+      <a href={item.href} class:list={['drawer-link', { 'is-active': item.active }]}>
+        <Icon name={item.icon} size={17} />
+        <span>{item.label}</span>
+      </a>
+    ))}
+  </nav>
+
+  <div class="drawer-footer">
+    <button type="button" class="drawer-ask-btn" id="drawer-ask-btn">
+      <Icon name="messages-square" size={17} />
+      <span>Ask Hendry anything</span>
+    </button>
+    <a href="#expertise" class="drawer-grid-btn" aria-label="Tools I use">
+      <Icon name="layout-grid" size={18} />
+    </a>
+  </div>
+</aside>
+
+<script>
+  const openBtn = document.getElementById('mobile-menu-open');
+  const closeBtn = document.getElementById('mobile-menu-close');
+  const backdrop = document.getElementById('mobile-drawer-backdrop');
+  const drawer = document.getElementById('mobile-drawer');
+  const drawerLinks = document.querySelectorAll<HTMLAnchorElement>('.drawer-link, .drawer-grid-btn');
+  const drawerAskBtn = document.getElementById('drawer-ask-btn');
+  const mobileAskTrigger = document.getElementById('mobile-ask-trigger');
+
+  function setDrawerOpen(open: boolean) {
+    if (!drawer || !backdrop || !openBtn) return;
+    drawer.hidden = !open;
+    backdrop.hidden = !open;
+    drawer.setAttribute('aria-hidden', String(!open));
+    openBtn.setAttribute('aria-expanded', String(open));
+    document.body.style.overflow = open ? 'hidden' : '';
+  }
+
+  openBtn?.addEventListener('click', () => setDrawerOpen(true));
+  closeBtn?.addEventListener('click', () => setDrawerOpen(false));
+  backdrop?.addEventListener('click', () => setDrawerOpen(false));
+
+  drawerLinks.forEach((link) => {
+    link.addEventListener('click', () => {
+      drawerLinks.forEach((l) => l.classList.remove('is-active'));
+      if (link.classList.contains('drawer-link')) link.classList.add('is-active');
+      setDrawerOpen(false);
+    });
+  });
+
+  function openChatPopup() {
+    setDrawerOpen(false);
+    const viewBtn = document.getElementById('view-chat-btn');
+    const popup = document.getElementById('chat-popup');
+    const input = document.getElementById('chat-input') as HTMLInputElement | null;
+    if (popup?.hidden) {
+      viewBtn?.click();
+    }
+    setTimeout(() => input?.focus(), 80);
+  }
+
+  drawerAskBtn?.addEventListener('click', openChatPopup);
+  mobileAskTrigger?.addEventListener('click', openChatPopup);
+</script>
+
+<style>
+  .site-nav {
+    width: 100%;
+    height: 78px;
+    padding: 0 var(--container-px);
+    border-bottom: 1px solid var(--border-hairline);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background-color: var(--bg-primary);
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .brand-avatar {
+    width: 32px;
+    height: 32px;
+    border-radius: 9999px;
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+
+  .brand-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transform: scale(1.24);
+  }
+
+  .brand-name {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--ink-primary);
+  }
+
+  .nav-links {
+    display: flex;
+    align-items: center;
+    gap: 26px;
+  }
+
+  .nav-link {
+    font-size: 11px;
+    letter-spacing: 1px;
+    color: var(--ink-secondary);
+    transition: color 0.15s ease;
+  }
+
+  .nav-link:hover,
+  .nav-link.is-active {
+    color: var(--ink-primary);
+  }
+
+  .nav-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background-color: var(--ink-primary);
+    color: var(--ink-inverse);
+    border-radius: var(--radius-pill);
+    padding: 11px 18px;
+    font-size: 13px;
+    font-weight: 500;
+    transition: opacity 0.15s ease;
+  }
+
+  .nav-cta:hover {
+    opacity: 0.88;
+  }
+
+  .mobile-bar {
+    display: none;
+  }
+
+  .mobile-drawer-backdrop {
+    position: fixed;
+    inset: 0;
+    background-color: rgba(10, 10, 10, 0.38);
+    z-index: 60;
+  }
+
+  .mobile-drawer {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 70;
+    background-color: var(--bg-primary);
+    border-radius: 24px 24px 0 0;
+    padding: 10px 20px 24px;
+    box-shadow: 0 -14px 40px rgba(10, 10, 10, 0.16);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    max-height: 85vh;
+    overflow-y: auto;
+  }
+
+  .mobile-drawer[hidden],
+  .mobile-drawer-backdrop[hidden] {
+    display: none;
+  }
+
+  .drawer-handle {
+    width: 36px;
+    height: 4px;
+    border-radius: 999px;
+    background-color: var(--bg-muted-8);
+    margin: 0 auto 2px;
+  }
+
+  .drawer-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .drawer-profile {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .drawer-avatar {
+    width: 38px;
+    height: 38px;
+    border-radius: 9999px;
+    background-color: transparent;
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+
+  .drawer-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transform: scale(1.24);
+  }
+
+  .drawer-name {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--ink-primary);
+    line-height: 1.2;
+  }
+
+  .drawer-status {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--ink-secondary);
+  }
+
+  .status-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background-color: var(--status-online);
+  }
+
+  .drawer-close {
+    width: 32px;
+    height: 32px;
+    border-radius: 999px;
+    background-color: var(--vy-panel);
+    color: var(--ink-secondary);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .drawer-section-label {
+    font-size: 10px;
+    letter-spacing: 1px;
+    color: var(--ink-secondary);
+    padding-top: 2px;
+  }
+
+  .drawer-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .drawer-link {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 11px 14px;
+    border-radius: 12px;
+    font-size: 14.5px;
+    font-weight: 500;
+    color: var(--ink-secondary);
+    transition: background-color 0.15s ease, color 0.15s ease;
+  }
+
+  .drawer-link.is-active,
+  .drawer-link:hover {
+    background-color: var(--vy-panel);
+    color: var(--ink-primary);
+  }
+
+  .drawer-footer {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding-top: 6px;
+  }
+
+  .drawer-ask-btn {
+    flex: 1;
+    height: 46px;
+    border-radius: 999px;
+    background-color: var(--ink-primary);
+    color: var(--ink-inverse);
+    font-size: 14px;
+    font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+  }
+
+  .drawer-grid-btn {
+    width: 46px;
+    height: 46px;
+    border-radius: 14px;
+    background-color: var(--vy-panel);
+    color: var(--ink-primary);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  @media (max-width: 768px) {
+    .site-nav {
+      height: 62px;
+      border-bottom: none;
+    }
+
+    .desktop-only,
+    .nav-links {
+      display: none;
+    }
+
+    .mobile-bar {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .mobile-monogram {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background-color: var(--ink-primary);
+      color: var(--ink-inverse);
+      font-size: 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .mobile-identity-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background-color: var(--bg-primary);
+      border: 1px solid var(--border-subtle);
+      border-radius: 999px;
+      padding: 4px 12px 4px 5px;
+      box-shadow: 0 4px 12px rgba(10, 10, 10, 0.05);
+    }
+
+    .mobile-pill-avatar {
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      background-color: transparent;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .mobile-pill-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transform: scale(1.24);
+    }
+
+    .mobile-pill-name {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ink-primary);
+      white-space: nowrap;
+    }
+
+    .mobile-bar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .mobile-add-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      border: 1.5px solid var(--accent-orange-50);
+      color: var(--accent-orange);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .mobile-menu-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      color: var(--ink-primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+  }
+</style>

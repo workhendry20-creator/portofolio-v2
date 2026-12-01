@@ -1,0 +1,89 @@
+---
+import { CAPABILITIES_DESKTOP, CAPABILITIES_MOBILE } from '../data/portfolio';
+---
+
+<div class="capability-strip" aria-label="Core capabilities">
+  <div class="strip-panel desktop-strip">
+    {CAPABILITIES_DESKTOP.map((item) => (
+      <>
+        <span class="strip-item mono">{item}</span>
+        <span class="strip-dot" aria-hidden="true"></span>
+      </>
+    ))}
+  </div>
+
+  <div class="strip-panel mobile-strip">
+    {CAPABILITIES_MOBILE.map((item, idx) => (
+      <>
+        <span class="strip-item mono">{item}</span>
+        {idx < CAPABILITIES_MOBILE.length - 1 && <span class="strip-dot" aria-hidden="true"></span>}
+      </>
+    ))}
+  </div>
+</div>
+
+<style>
+  .capability-strip {
+    width: 100%;
+    padding: 24px var(--container-px);
+    background-color: var(--bg-primary);
+    border-top: 1px solid var(--border-hairline);
+    border-bottom: 1px solid var(--border-hairline);
+  }
+
+  .strip-panel {
+    width: 100%;
+    background-color: var(--vy-panel);
+    border-radius: var(--radius-xl);
+    padding: 16px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .strip-panel::-webkit-scrollbar {
+    display: none;
+  }
+
+  .mobile-strip {
+    display: none;
+  }
+
+  .strip-item {
+    font-size: 11px;
+    letter-spacing: 1.6px;
+    color: var(--ink-secondary);
+    white-space: nowrap;
+  }
+
+  .strip-dot {
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background-color: var(--accent-orange);
+    flex-shrink: 0;
+  }
+
+  @media (max-width: 768px) {
+    .capability-strip {
+      padding: 20px var(--container-px);
+    }
+
+    .desktop-strip {
+      display: none;
+    }
+
+    .mobile-strip {
+      display: flex;
+      padding: 12px 16px;
+    }
+
+    .strip-item {
+      font-size: 10px;
+      letter-spacing: 1.2px;
+    }
+  }
+</style>

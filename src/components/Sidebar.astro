@@ -1,0 +1,519 @@
+---
+import Icon from './Icon.astro';
+import { SOCIAL_LINKS } from '../data/portfolio';
+
+const RAIL_ITEMS = [
+  { href: '#hero', icon: 'home', label: 'Overview', sectionId: 'hero' },
+  { href: '#about', icon: 'user', label: 'About', sectionId: 'about' },
+  { href: '#work', icon: 'folder', label: 'Selected work', sectionId: 'work' },
+  { href: '#experience', icon: 'briefcase', label: "Where I've worked", sectionId: 'experience' },
+  { href: '#expertise', icon: 'wrench', label: 'Tools I use', sectionId: 'expertise' },
+  { href: '#shipping', icon: 'github', label: 'Shipping in public', sectionId: 'shipping' },
+  { href: '#contact', icon: 'at-sign', label: 'Contact', sectionId: 'contact' },
+] as const;
+---
+
+<aside class="sidebar" aria-label="Quick navigation rail">
+  <div class="rail-top">
+    <a href="#hero" class="logo-tile mono" aria-label="Hendry Bambang Home">HB</a>
+    <div class="spacer-top" aria-hidden="true"></div>
+    {RAIL_ITEMS.map((item, idx) => (
+      <a
+        href={item.href}
+        class:list={['rail-btn', { 'is-active': idx === 0 }]}
+        data-section={item.sectionId}
+        data-tip={item.label}
+        aria-label={item.label}
+      >
+        <Icon name={item.icon} size={20} />
+      </a>
+    ))}
+  </div>
+
+  <div class="rail-bottom">
+    <button
+      type="button"
+      class="rail-add"
+      id="rail-ask-btn"
+      data-tip="Ask Hendry"
+      aria-label="Ask Hendry"
+    >
+      <Icon name="plus" size={20} />
+    </button>
+
+    <div class="avatar-popover-anchor" id="avatar-popover-anchor">
+      <button
+        type="button"
+        class="rail-avatar-btn"
+        id="rail-avatar-btn"
+        aria-label="Hendry Bambang profile and social links"
+        aria-expanded="false"
+        aria-controls="rail-profile-card"
+      >
+        <span class="rail-avatar">
+          <img src="/images/avatar.webp" alt="Hendry Bambang" width="44" height="44" />
+        </span>
+        <span class="rail-status-dot" aria-hidden="true"></span>
+      </button>
+
+      <div
+        class="profile-popover"
+        id="rail-profile-card"
+        role="dialog"
+        aria-label="Hendry Bambang social links"
+      >
+        <div class="popover-header">
+          <span class="popover-avatar">
+            <img src="/images/avatar.webp" alt="Hendry Bambang" width="48" height="48" />
+          </span>
+          <div>
+            <p class="popover-name">Hendry Bambang</p>
+            <p class="popover-role">Web Developer · Indonesia</p>
+          </div>
+        </div>
+
+        <div class="popover-status">
+          <span class="popover-status-dot" aria-hidden="true"></span>
+          <span>Open for junior roles</span>
+        </div>
+
+        <a href="mailto:workhendry20@gmail.com" class="popover-email-btn">
+          <Icon name="mail" size={16} />
+          <span>Email me</span>
+        </a>
+
+        <div class="popover-socials">
+          <div class="social-icons-row">
+            {SOCIAL_LINKS.map((item) => (
+              <a
+                href={item.href}
+                target={item.href.startsWith('http') ? '_blank' : undefined}
+                rel={item.href.startsWith('http') ? 'noopener noreferrer' : undefined}
+                class="popover-social-icon"
+                aria-label={item.label}
+                title={item.label}
+              >
+                <Icon name={item.icon} size={17} />
+              </a>
+            ))}
+          </div>
+          <span class="social-divider" aria-hidden="true"></span>
+          <button
+            type="button"
+            class="popover-close-btn"
+            id="rail-popover-close"
+            aria-label="Close profile card"
+          >
+            <Icon name="x" size={16} />
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<script>
+  const anchor = document.getElementById('avatar-popover-anchor');
+  const avatarBtn = document.getElementById('rail-avatar-btn');
+  const closeBtn = document.getElementById('rail-popover-close');
+  let hoverTimer: ReturnType<typeof setTimeout> | null = null;
+  let pinned = false;
+
+  function setOpen(open: boolean) {
+    if (!anchor || !avatarBtn) return;
+    anchor.classList.toggle('is-open', open);
+    avatarBtn.setAttribute('aria-expanded', String(open));
+  }
+
+  anchor?.addEventListener('mouseenter', () => {
+    if (hoverTimer) clearTimeout(hoverTimer);
+    setOpen(true);
+  });
+
+  anchor?.addEventListener('mouseleave', () => {
+    if (pinned) return;
+    hoverTimer = setTimeout(() => setOpen(false), 140);
+  });
+
+  avatarBtn?.addEventListener('click', () => {
+    pinned = !anchor?.classList.contains('is-open');
+    setOpen(pinned);
+  });
+
+  closeBtn?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    pinned = false;
+    setOpen(false);
+  });
+
+  document.addEventListener('click', (e) => {
+    if (pinned && anchor && !anchor.contains(e.target as Node)) {
+      pinned = false;
+      setOpen(false);
+    }
+  });
+
+  // Scroll-spy for sidebar rail section icons
+  const railLinks = document.querySelectorAll<HTMLAnchorElement>('.rail-btn[data-section]');
+  const sectionObserver = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          const id = entry.target.id;
+          railLinks.forEach((link) => {
+            link.classList.toggle('is-active', link.dataset.section === id);
+          });
+        }
+      });
+    },
+    { rootMargin: '-35% 0px -55% 0px' }
+  );
+
+  railLinks.forEach((link) => {
+    const target = link.dataset.section ? document.getElementById(link.dataset.section) : null;
+    if (target) sectionObserver.observe(target);
+  });
+
+  const railAskBtn = document.getElementById('rail-ask-btn');
+  railAskBtn?.addEventListener('click', () => {
+    const viewBtn = document.getElementById('view-chat-btn');
+    const popup = document.getElementById('chat-popup');
+    const input = document.getElementById('chat-input') as HTMLInputElement | null;
+    if (popup?.hidden) viewBtn?.click();
+    setTimeout(() => input?.focus(), 80);
+  });
+</script>
+
+<style>
+  .sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 45;
+    width: var(--sidebar-w);
+    height: 100vh;
+    background-color: var(--bg-primary);
+    border-right: 1px solid var(--border-hairline);
+    padding: 20px 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .rail-top,
+  .rail-bottom {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .logo-tile {
+    width: 44px;
+    height: 44px;
+    border-radius: 14px;
+    background-color: var(--ink-primary);
+    color: var(--ink-inverse);
+    font-size: 13px;
+    letter-spacing: 0.2px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .spacer-top {
+    width: 1px;
+    height: 10px;
+  }
+
+  .rail-btn {
+    position: relative;
+    width: 44px;
+    height: 44px;
+    border-radius: 999px;
+    color: var(--ink-secondary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background-color 0.18s ease, color 0.18s ease;
+  }
+
+  .rail-btn:hover,
+  .rail-btn.is-active {
+    background-color: var(--bg-rail-active);
+    color: var(--ink-primary);
+  }
+
+  .rail-add {
+    position: relative;
+    width: 44px;
+    height: 44px;
+    border-radius: 14px;
+    border: 1.5px solid var(--accent-orange-50);
+    color: var(--accent-orange);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background-color 0.18s ease;
+  }
+
+  .rail-add:hover {
+    background-color: rgba(255, 99, 8, 0.08);
+  }
+
+  .rail-btn::after,
+  .rail-add::after {
+    content: attr(data-tip);
+    position: absolute;
+    left: calc(100% + 12px);
+    top: 50%;
+    transform: translateY(-50%) translateX(-4px);
+    background-color: var(--ink-primary);
+    color: var(--ink-inverse);
+    font-family: var(--font-sans);
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1.2;
+    white-space: nowrap;
+    padding: 6px 10px;
+    border-radius: 8px;
+    box-shadow: 0 6px 18px rgba(10, 10, 10, 0.16);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 0.15s ease, transform 0.15s ease, visibility 0.15s ease;
+    z-index: 60;
+  }
+
+  .rail-btn:hover::after,
+  .rail-btn:focus-visible::after,
+  .rail-add:hover::after,
+  .rail-add:focus-visible::after {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(-50%) translateX(0);
+  }
+
+  .avatar-popover-anchor {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .rail-avatar-btn {
+    position: relative;
+    width: 48px;
+    height: 48px;
+    padding: 2px;
+    border-radius: 9999px;
+    border: 1.5px solid transparent;
+    transition: border-color 0.15s ease;
+  }
+
+  .avatar-popover-anchor.is-open .rail-avatar-btn,
+  .rail-avatar-btn:hover {
+    border-color: var(--ink-primary);
+  }
+
+  .rail-avatar {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: 9999px;
+    background-color: transparent;
+    overflow: hidden;
+  }
+
+  .rail-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transform: scale(1.24);
+  }
+
+  .rail-status-dot {
+    position: absolute;
+    right: -2px;
+    bottom: -2px;
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background-color: var(--status-online);
+    border: 2px solid var(--bg-primary);
+  }
+
+  .profile-popover {
+    position: absolute;
+    left: calc(100% + 14px);
+    bottom: 0;
+    width: 316px;
+    background-color: var(--bg-primary);
+    border: 1px solid var(--border-subtle);
+    border-radius: 22px;
+    box-shadow: 0 18px 44px rgba(10, 10, 10, 0.14);
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateX(-6px);
+    transition: opacity 0.16s ease, transform 0.16s ease, visibility 0.16s ease;
+    pointer-events: none;
+  }
+
+  /* Invisible hover bridge between avatar and popover */
+  .profile-popover::before {
+    content: '';
+    position: absolute;
+    left: -18px;
+    top: 0;
+    bottom: 0;
+    width: 18px;
+  }
+
+  .avatar-popover-anchor.is-open .profile-popover {
+    opacity: 1;
+    visibility: visible;
+    transform: translateX(0);
+    pointer-events: auto;
+  }
+
+  .popover-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .popover-avatar {
+    width: 48px;
+    height: 48px;
+    border-radius: 9999px;
+    background-color: transparent;
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+
+  .popover-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transform: scale(1.24);
+  }
+
+  .popover-name {
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.2;
+    color: var(--ink-primary);
+  }
+
+  .popover-role {
+    font-size: 12.5px;
+    color: var(--ink-secondary);
+    margin-top: 2px;
+  }
+
+  .popover-status {
+    align-self: flex-start;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    background-color: rgba(40, 200, 64, 0.12);
+    color: #1A7F2B;
+    border-radius: 999px;
+    padding: 6px 12px;
+    font-size: 12.5px;
+    font-weight: 500;
+  }
+
+  .popover-status-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background-color: var(--status-online);
+  }
+
+  .popover-email-btn {
+    width: 100%;
+    height: 44px;
+    border-radius: 999px;
+    background-color: var(--ink-primary);
+    color: var(--ink-inverse);
+    font-size: 14px;
+    font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: opacity 0.15s ease;
+  }
+
+  .popover-email-btn:hover {
+    opacity: 0.88;
+  }
+
+  .popover-socials {
+    border-top: 1px solid var(--border-hairline);
+    padding-top: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .social-icons-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex: 1;
+    gap: 4px;
+  }
+
+  .popover-social-icon {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    color: var(--ink-secondary);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: background-color 0.15s ease, color 0.15s ease;
+  }
+
+  .popover-social-icon:hover {
+    background-color: var(--vy-panel);
+    color: var(--ink-primary);
+  }
+
+  .social-divider {
+    width: 1px;
+    height: 18px;
+    background-color: var(--border-subtle);
+    flex-shrink: 0;
+  }
+
+  .popover-close-btn {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    color: var(--ink-secondary);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .popover-close-btn:hover {
+    background-color: var(--vy-panel);
+    color: var(--ink-primary);
+  }
+
+  @media (max-width: 1024px) {
+    .sidebar {
+      display: none;
+    }
+  }
+</style>

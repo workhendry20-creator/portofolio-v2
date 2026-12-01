@@ -1,0 +1,317 @@
+---
+import Icon from './Icon.astro';
+import ProjectMockupCard from './ProjectMockupCard.astro';
+import { PROJECTS } from '../data/portfolio';
+---
+
+<div class="modal-backdrop" id="project-modal-backdrop" hidden></div>
+<div
+  class="modal-shell"
+  id="project-modal"
+  role="dialog"
+  aria-modal="true"
+  aria-label="Project case study"
+  hidden
+>
+  <div class="modal-card">
+    <button type="button" class="modal-close" id="project-modal-close" aria-label="Close modal">
+      <Icon name="x" size={18} />
+    </button>
+
+    {PROJECTS.map((project, idx) => (
+      <div class="project-detail" data-project-detail={idx} hidden>
+        <div class="detail-preview">
+          <ProjectMockupCard
+            src={project.image}
+            alt={project.title}
+            theme={project.theme}
+            windowMode={project.windowMode}
+          />
+        </div>
+
+        <div class="detail-body">
+          <div class="detail-meta">
+            <span class="detail-num mono">{project.num}</span>
+            <span class="detail-year mono">{project.year}</span>
+            <span class="detail-sub mono">{project.subtitle}</span>
+          </div>
+
+          <h3 class="detail-title">{project.title}</h3>
+          <p class="detail-overview">{project.overview}</p>
+
+          <div class="detail-highlights">
+            <p class="highlights-label mono">KEY HIGHLIGHTS</p>
+            <ul>
+              {project.highlights.map((item) => (
+                <li>{item}</li>
+              ))}
+            </ul>
+          </div>
+
+          <div class="detail-footer">
+            <div class="detail-tags">
+              {project.tags.map((tag) => (
+                <span class="detail-tag mono">{tag}</span>
+              ))}
+            </div>
+
+            <a
+              href={project.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="detail-cta"
+            >
+              <Icon name="github" size={15} />
+              <span>View on GitHub</span>
+              <Icon name="arrow-up-right" size={14} />
+            </a>
+          </div>
+        </div>
+      </div>
+    ))}
+  </div>
+</div>
+
+<script>
+  const backdrop = document.getElementById('project-modal-backdrop');
+  const modal = document.getElementById('project-modal');
+  const closeBtn = document.getElementById('project-modal-close');
+  const panels = document.querySelectorAll<HTMLElement>('[data-project-detail]');
+
+  function openProjectModal(index: number) {
+    if (!backdrop || !modal) return;
+    panels.forEach((p, i) => {
+      p.hidden = i !== index;
+    });
+    backdrop.hidden = false;
+    modal.hidden = false;
+    document.body.style.overflow = 'hidden';
+    closeBtn?.focus();
+  }
+
+  function closeProjectModal() {
+    if (!backdrop || !modal) return;
+    backdrop.hidden = true;
+    modal.hidden = true;
+    document.body.style.overflow = '';
+  }
+
+  closeBtn?.addEventListener('click', closeProjectModal);
+  backdrop?.addEventListener('click', closeProjectModal);
+  modal?.addEventListener('click', (e) => {
+    if (e.target === modal) closeProjectModal();
+  });
+
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && modal && !modal.hidden) {
+      closeProjectModal();
+    }
+  });
+
+  window.addEventListener('open-project-modal', ((e: CustomEvent<{ index: number }>) => {
+    openProjectModal(e.detail?.index ?? 0);
+  }) as EventListener);
+</script>
+
+<style>
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background-color: rgba(10, 10, 10, 0.45);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    z-index: 80;
+  }
+
+  .modal-shell {
+    position: fixed;
+    inset: 0;
+    z-index: 90;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    overflow-y: auto;
+  }
+
+  .modal-backdrop[hidden],
+  .modal-shell[hidden],
+  .project-detail[hidden] {
+    display: none;
+  }
+
+  .modal-card {
+    position: relative;
+    width: min(760px, 100%);
+    max-height: 90vh;
+    overflow-y: auto;
+    background-color: var(--bg-primary);
+    border: 1px solid var(--border-subtle);
+    border-radius: 24px;
+    box-shadow: 0 24px 64px rgba(10, 10, 10, 0.22);
+    padding: 20px;
+  }
+
+  .modal-close {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    z-index: 10;
+    width: 34px;
+    height: 34px;
+    border-radius: 999px;
+    background-color: rgba(255, 255, 255, 0.9);
+    border: 1px solid var(--border-subtle);
+    color: var(--ink-primary);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: background-color 0.15s ease;
+  }
+
+  .modal-close:hover {
+    background-color: var(--vy-panel);
+  }
+
+  .detail-preview :global(.mockup-backdrop) {
+    height: 320px;
+  }
+
+  .detail-body {
+    padding: 22px 8px 6px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .detail-meta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .detail-num {
+    font-size: 11px;
+    letter-spacing: 0.8px;
+    color: var(--accent-ink);
+  }
+
+  .detail-year,
+  .detail-sub {
+    font-size: 10.5px;
+    letter-spacing: 0.9px;
+    color: var(--ink-secondary);
+  }
+
+  .detail-title {
+    font-size: 28px;
+    font-weight: 600;
+    letter-spacing: -0.9px;
+    color: var(--ink-primary);
+    line-height: 1.15;
+  }
+
+  .detail-overview {
+    font-size: 15px;
+    line-height: 1.65;
+    color: var(--ink-secondary);
+  }
+
+  .detail-highlights {
+    background-color: var(--vy-panel);
+    border-radius: 16px;
+    padding: 16px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .highlights-label {
+    font-size: 10px;
+    letter-spacing: 1.1px;
+    color: var(--ink-secondary);
+  }
+
+  .detail-highlights ul {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .detail-highlights li {
+    position: relative;
+    padding-left: 16px;
+    font-size: 13.5px;
+    line-height: 1.5;
+    color: var(--ink-primary);
+  }
+
+  .detail-highlights li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 8px;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background-color: var(--accent-orange);
+  }
+
+  .detail-footer {
+    padding-top: 6px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+
+  .detail-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .detail-tag {
+    border: 1px solid var(--border-subtle);
+    border-radius: 999px;
+    padding: 5px 11px;
+    font-size: 10.5px;
+    letter-spacing: 0.7px;
+    color: var(--ink-secondary);
+  }
+
+  .detail-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background-color: var(--ink-primary);
+    color: var(--ink-inverse);
+    border-radius: 999px;
+    padding: 10px 18px;
+    font-size: 13.5px;
+    font-weight: 500;
+    transition: opacity 0.15s ease;
+  }
+
+  .detail-cta:hover {
+    opacity: 0.86;
+  }
+
+  @media (max-width: 768px) {
+    .modal-card {
+      padding: 14px;
+      border-radius: 20px;
+    }
+
+    .detail-preview :global(.mockup-backdrop) {
+      height: 210px;
+    }
+
+    .detail-title {
+      font-size: 22px;
+    }
+  }
+</style>

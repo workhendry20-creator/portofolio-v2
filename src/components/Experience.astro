@@ -1,0 +1,311 @@
+---
+import Icon from './Icon.astro';
+import { WORK_EXPERIENCE, EDUCATION, ORGANISATIONS } from '../data/portfolio';
+---
+
+<section id="experience" class="section-shell">
+  <div class="exp-panel">
+    <div class="panel-head">
+      <div class="head-left">
+        <Icon name="briefcase" size={20} />
+        <h2 class="panel-title">Where I've worked</h2>
+      </div>
+      <span class="panel-meta mono">03 / 4 ROLES · 3 PROGRAMMES</span>
+    </div>
+
+    <div class="exp-columns">
+      <div class="work-column">
+        <h3 class="column-label mono">WORK EXPERIENCE</h3>
+        {WORK_EXPERIENCE.map((item) => (
+          <article class="work-entry">
+            <div class="entry-top">
+              <h4 class="entry-title">{item.title}</h4>
+              <span class="entry-date mono">{item.date}</span>
+            </div>
+            <p class="entry-org">{item.org}</p>
+            <p class="entry-desc">{item.desc}</p>
+          </article>
+        ))}
+      </div>
+
+      <div class="edu-panel">
+        <div class="edu-head">
+          <h3 class="column-label mono">EDUCATION</h3>
+          <span class="edu-count mono">3 programmes</span>
+        </div>
+
+        {EDUCATION.map((edu) => (
+          <article class="edu-entry">
+            <div class="edu-top">
+              <h4 class="edu-school">{edu.school}</h4>
+              <span class="edu-years mono">{edu.years}</span>
+            </div>
+            <p class="edu-degree">{edu.degree}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+
+    <div class="org-section">
+      <div class="org-head">
+        <h3 class="column-label mono">ORGANISATION &amp; LEADERSHIP</h3>
+        <span class="org-note hand">since 2023 — diplomacy, media &amp; literacy</span>
+      </div>
+
+      <div class="org-grid">
+        {ORGANISATIONS.map((org) => (
+          <article class="org-card">
+            <span class="org-years mono">{org.years}</span>
+            <h4 class="org-role">{org.role}</h4>
+            <p class="org-name">{org.org}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .exp-panel {
+    width: 100%;
+    background-color: var(--vy-panel);
+    border-radius: var(--radius-2xl);
+    padding: 22px 24px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .panel-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 18px;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .head-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--ink-primary);
+  }
+
+  .panel-title {
+    font-size: 20px;
+    font-weight: 500;
+    letter-spacing: -0.5px;
+  }
+
+  .panel-meta {
+    font-size: 11px;
+    letter-spacing: 0.8px;
+    color: var(--ink-secondary);
+  }
+
+  .exp-columns {
+    display: flex;
+    gap: 24px;
+    align-items: flex-start;
+  }
+
+  .work-column {
+    flex: 1;
+    min-width: 0;
+    background-color: var(--bg-primary);
+    border-radius: var(--radius-xl);
+    padding: 16px 20px 6px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .column-label {
+    font-size: 10.5px;
+    letter-spacing: 1.3px;
+    color: var(--ink-secondary);
+    padding-bottom: 12px;
+  }
+
+  .work-entry {
+    border-top: 1px solid var(--border-hairline);
+    padding: 16px 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .entry-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+  }
+
+  .entry-title {
+    font-size: 17px;
+    font-weight: 500;
+    color: var(--ink-primary);
+  }
+
+  .entry-date {
+    font-size: 10px;
+    letter-spacing: 0.6px;
+    color: var(--ink-secondary);
+    white-space: nowrap;
+  }
+
+  .entry-org {
+    font-size: 13px;
+    color: var(--ink-secondary);
+  }
+
+  .entry-desc {
+    font-size: 13px;
+    line-height: 1.55;
+    color: var(--ink-secondary);
+  }
+
+  .edu-panel {
+    width: 392px;
+    flex-shrink: 0;
+    background-color: var(--bg-primary);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-xl);
+    padding: 16px 18px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .edu-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 12px;
+  }
+
+  .edu-head .column-label {
+    padding-bottom: 0;
+  }
+
+  .edu-count {
+    font-size: 10px;
+    letter-spacing: 0.8px;
+    color: var(--ink-secondary);
+  }
+
+  .edu-entry {
+    border-top: 1px solid var(--border-hairline);
+    padding: 13px 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .edu-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .edu-school {
+    font-size: 13.5px;
+    font-weight: 500;
+    line-height: 1.35;
+    color: var(--ink-primary);
+  }
+
+  .edu-years {
+    font-size: 9.5px;
+    letter-spacing: 0.6px;
+    color: var(--accent-ink);
+    white-space: nowrap;
+  }
+
+  .edu-degree {
+    font-size: 12px;
+    color: var(--ink-secondary);
+  }
+
+  .org-section {
+    margin-top: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .org-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .org-head .column-label {
+    padding-bottom: 0;
+  }
+
+  .org-note {
+    font-size: 18px;
+    color: var(--ink-secondary);
+  }
+
+  .org-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+  }
+
+  .org-card {
+    background-color: var(--bg-primary);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-xl);
+    padding: 18px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .org-years {
+    font-size: 9.5px;
+    letter-spacing: 0.8px;
+    color: var(--accent-ink);
+  }
+
+  .org-role {
+    font-size: 16px;
+    font-weight: 500;
+    color: var(--ink-primary);
+  }
+
+  .org-name {
+    font-size: 12.5px;
+    line-height: 1.4;
+    color: var(--ink-secondary);
+  }
+
+  @media (max-width: 1024px) {
+    .exp-columns {
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .work-column,
+    .edu-panel {
+      width: 100%;
+    }
+
+    .org-grid {
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+  }
+
+  @media (max-width: 768px) {
+    .exp-panel {
+      padding: 18px;
+      border-radius: 20px;
+    }
+  }
+</style>

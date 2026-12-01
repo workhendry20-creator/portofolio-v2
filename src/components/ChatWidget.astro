@@ -1,0 +1,797 @@
+---
+import Icon from './Icon.astro';
+import { ASK_CHIPS } from '../data/portfolio';
+---
+
+<div class="chat-dock-wrap" id="chat-dock-wrap">
+  <!-- Pop-up Chat Drawer (toggled by "View chat ^" or submitting a message) -->
+  <div
+    class="chat-popup"
+    id="chat-popup"
+    role="dialog"
+    aria-label="Chat with Hendry"
+    aria-modal="false"
+    hidden
+  >
+    <div class="popup-head">
+      <div class="popup-identity">
+        <span class="popup-avatar">
+          <img src="/images/avatar.webp" alt="Hendry" width="24" height="24" />
+        </span>
+        <div>
+          <p class="popup-title">Hendry Bambang</p>
+          <p class="popup-sub mono">PORTFOLIO ASSISTANT · BANDUNG</p>
+        </div>
+      </div>
+      <button type="button" class="popup-close" id="chat-popup-close" aria-label="Close chat pop-up">
+        <Icon name="x" size={16} />
+      </button>
+    </div>
+
+    <div class="popup-messages" id="chat-messages">
+      <div class="msg msg-assistant">
+        <p>
+          Hi! Ask me anything about my work at USM Malaysia, Gojek, Ditjen Pajak, projects like USM PhysX Lab &amp; SITKA, or junior roles in 2026.
+        </p>
+      </div>
+    </div>
+
+    <div class="popup-suggestions" id="chat-suggestions">
+      {ASK_CHIPS.map((chip) => (
+        <button type="button" class="suggestion-pill" data-question={chip.question}>
+          {chip.question}
+        </button>
+      ))}
+    </div>
+  </div>
+
+  <!-- Top Pill Toggle ("View chat ^") -->
+  <button
+    type="button"
+    class="view-chat-pill"
+    id="view-chat-btn"
+    aria-expanded="false"
+    aria-controls="chat-popup"
+    hidden
+  >
+    <span id="view-chat-label">View chat</span>
+    <span class="view-chat-chevron" id="view-chat-chevron">
+      <Icon name="chevron-up" size={14} />
+    </span>
+  </button>
+
+  <!-- Main Floating Prompt Dock -->
+  <form class="chat-dock" id="chat-dock-form" hidden>
+    <div class="dock-top">
+      <div class="dock-top-left">
+        <span class="talking-pill">
+          <span class="talking-avatar">
+            <img src="/images/avatar.webp" alt="Hendry" width="20" height="20" />
+          </span>
+          <span class="talking-text">Talking to Hendry</span>
+        </span>
+        <span class="dock-meta mono">ANSWERS COME FROM MY PORTFOLIO, EXPERIENCE &amp; PROJECTS</span>
+      </div>
+
+      <button
+        type="button"
+        class="dock-collapse"
+        id="chat-dock-collapse"
+        aria-label="Minimize chat bar"
+        title="Minimize"
+      >
+        <Icon name="chevron-down" size={15} />
+      </button>
+    </div>
+
+    <div class="dock-input-row">
+      <button type="button" class="dock-icon-btn" id="chat-quick-btn" aria-label="Suggested topics" title="Suggested topics">
+        <Icon name="paperclip" size={18} />
+      </button>
+
+      <input
+        type="text"
+        id="chat-input"
+        class="dock-input"
+        placeholder="Ask me anything about my projects, experience, or working together..."
+        autocomplete="off"
+      />
+
+      <div class="dock-right-actions">
+        <button type="button" class="dock-icon-btn" aria-label="Voice input unavailable" title="Type your question">
+          <Icon name="mic" size={17} />
+        </button>
+        <button type="submit" class="dock-send-btn" aria-label="Send message">
+          <Icon name="arrow-up" size={16} />
+        </button>
+      </div>
+    </div>
+  </form>
+
+  <!-- Minimized Pill (default state on initial page load) -->
+  <button type="button" class="dock-minimized" id="chat-dock-restore">
+    <span class="talking-avatar">
+      <img src="/images/avatar.webp" alt="Hendry" width="20" height="20" />
+    </span>
+    <span>Ask Hendry</span>
+    <Icon name="chevron-up" size={14} />
+  </button>
+</div>
+
+<script>
+  const popup = document.getElementById('chat-popup');
+  const viewBtn = document.getElementById('view-chat-btn');
+  const viewLabel = document.getElementById('view-chat-label');
+  const closeBtn = document.getElementById('chat-popup-close');
+  const collapseBtn = document.getElementById('chat-dock-collapse');
+  const restoreBtn = document.getElementById('chat-dock-restore');
+  const dockForm = document.getElementById('chat-dock-form');
+  const quickBtn = document.getElementById('chat-quick-btn');
+  const input = document.getElementById('chat-input') as HTMLInputElement | null;
+  const messagesEl = document.getElementById('chat-messages');
+  const suggestions = document.querySelectorAll<HTMLButtonElement>('.suggestion-pill');
+
+  type Intent = {
+    id: string;
+    keys: string[];
+    en: string[];
+    idReplies: string[];
+  };
+
+  const INTENTS: Intent[] = [
+    {
+      id: 'greeting',
+      keys: ['halo', 'hai', 'hei', 'hello', 'hi', 'hey', 'pagi', 'siang', 'sore', 'malam', 'apa kabar'],
+      en: [
+        "Hey! Glad you stopped by. Ask me anything about my projects, internships, double-major background, or 2026 availability.",
+        "Hi there! I'm Hendry — Web Developer & Data Analyst based in Bandung. What would you like to know about my work?",
+        "Hello! Feel free to ask about USM PhysX Lab, SITKA, Kandang Kang Iky, my tech stack, or how we can work together.",
+      ],
+      idReplies: [
+        "Halo! Senang kamu mampir. Mau tanya soal proyek, pengalaman magang, kuliah double-major, atau ketersediaan kerja di 2026?",
+        "Hai! Aku Hendry, Web Developer & Data Analyst di Bandung. Ada yang ingin kamu kepoin dari portfolio ini?",
+        "Halo! Silakan tanya apa saja seputar USM PhysX Lab, SITKA, Kandang Kang Iky, tech stack, atau kolaborasi.",
+      ],
+    },
+    {
+      id: 'availability',
+      keys: ['junior', 'role', 'open', 'hire', 'job', 'work together', 'available', '2026', 'remote', 'relocation', 'relokasi', 'kerja', 'lowongan', 'loker', 'freelance', 'cari'],
+      en: [
+        "Yes! I'm actively open to entry-level or junior Web Developer and Data Analyst roles in 2026 — both remote and open to relocation. Reach me anytime at workhendry20@gmail.com.",
+        "I'm currently finishing my degree and open for junior Web Developer or Data Analyst opportunities. Remote teams or relocation are both great — drop me a note at workhendry20@gmail.com.",
+        "Definitely open! I'm looking for a team that cares about craft, whether on front-end/full-stack web engineering or data-heavy product work.",
+      ],
+      idReplies: [
+        "Iya, aku lagi terbuka untuk posisi entry-level / junior Web Developer maupun Data Analyst di 2026 — siap remote maupun relokasi. Bisa langsung hubungi lewat workhendry20@gmail.com.",
+        "Betul! Saat ini aku sedang menyelesaikan studi dan terbuka untuk role junior Web Developer atau Data Analyst, baik tim remote maupun on-site.",
+        "Terbuka banget. Aku mencari tim yang serius soal kualitas produk, baik di web engineering maupun data analytics. Yuk ngobrol lewat email atau LinkedIn!",
+      ],
+    },
+    {
+      id: 'physics_frontend',
+      keys: ['physics', 'fisika', 'front-end', 'frontend', 'connect', 'hubung', 'nyambung', 'discipline', 'double major', 'double-major'],
+      en: [
+        "Computational physics trains me to model complex systems and noisy signals rigorously; front-end engineering lets me turn those models and datasets into fast, intuitive interfaces.",
+        "Physics gives me a mental model for systems, math, and simulation; Information Systems & front-end work turn that rigor into interfaces real people can actually use.",
+        "They feed each other directly — for example, in USM PhysX Lab I translated differential equations and physics models straight into interactive browser Canvas experiments.",
+      ],
+      idReplies: [
+        "Fisika komputasi melatihku memodelkan sistem kompleks dan sinyal data secara ketat, sementara front-end engineering mengubah model itu menjadi antarmuka yang cepat dan mudah dipahami orang.",
+        "Keduanya saling melengkapi: Fisika memberi dasar pemodelan & analitik, sedangkan Sistem Informasi & front-end menjadikannya produk web yang benar-benar bisa dipakai.",
+        "Contoh nyatanya di USM PhysX Lab — persamaan fisika dan simulasi numerik aku ubah langsung jadi eksperimen interaktif di browser.",
+      ],
+    },
+    {
+      id: 'usm',
+      keys: ['usm', 'malaysia', 'physx', 'simulation', 'simulasi', 'research', 'riset', 'penang'],
+      en: [
+        "At Universiti Sains Malaysia (JUL–AUG 2026), I worked on computational physics modelling, signal analysis, and built USM PhysX Lab — an interactive browser physics lab with 13 simulation modules.",
+        "USM PhysX Lab is an interactive web physics laboratory I built during my research internship at USM Malaysia using JavaScript, Python, and HTML5 Canvas.",
+        "My time at USM combined research and shipping: modelling physical phenomena in Python and turning them into real-time visual experiments on the web.",
+      ],
+      idReplies: [
+        "Di Universiti Sains Malaysia (JUL–AUG 2026), aku mengerjakan pemodelan fisika komputasi, analisis sinyal, serta membangun USM PhysX Lab — lab fisika virtual dengan 13 modul simulasi real-time di browser.",
+        "USM PhysX Lab adalah proyek laboratorium fisika interaktif berbasis web (JavaScript, Python, Canvas) yang kubangun saat riset di USM Malaysia.",
+        "Pengalaman di USM menggabungkan riset dan engineering: memodelkan fenomena fisika lalu menyajikannya sebagai simulasi visual yang bisa diutak-atik langsung di browser.",
+      ],
+    },
+    {
+      id: 'kang_iky',
+      keys: ['kandang', 'iky', 'domba', 'livestock', 'peternakan', 'pos', 'farm', 'qurban', 'inventaris'],
+      en: [
+        "I built two connected products for Kandang Kang Iky: a conversion-focused public platform (Next.js, TypeScript, Tailwind) and the Kang Iky Farm System POS & operations dashboard.",
+        "Kang Iky Farm System handles qurban livestock deposits, pen inventory, receivables, and cashflow analytics in one unified dashboard.",
+        "For Kandang Kang Iky, the goal was making modern livestock management transparent — from public sheep tracking on the landing page to internal cashflow charts.",
+      ],
+      idReplies: [
+        "Untuk Kandang Kang Iky aku membangun dua produk: website publik yang fokus pada kecepatan & konversi, serta Kang Iky Farm System sebagai dashboard operasional & POS peternakan.",
+        "Kang Iky Farm System mengelola titipan domba qurban, inventaris kandang, piutang transaksi, hingga analitik arus cashflow dalam satu dashboard terpadu.",
+        "Fokus proyek Kandang Kang Iky adalah bikin manajemen peternakan modern lebih transparan — dari tracker publik sampai analitik internal.",
+      ],
+    },
+    {
+      id: 'sitka',
+      keys: ['sitka', 'school', 'sekolah', 'siswa', 'guru', 'anak', 'orang tua', 'parent'],
+      en: [
+        "SITKA Frontend (2025) is a multi-role school monitoring dashboard built with Next.js, TypeScript, and REST APIs — tailored for admins, teachers, and parents.",
+        "In SITKA, teachers can track student attendance, daily mood/anecdotes, and developmental progress charts in one clean interface.",
+        "SITKA focuses on clarity for non-technical educators: turning student attendance and developmental metrics into readable charts and reports.",
+      ],
+      idReplies: [
+        "SITKA Frontend (2025) adalah aplikasi dashboard monitoring sekolah multi-role (admin, guru, orang tua) yang dibangun dengan Next.js, TypeScript, dan REST API.",
+        "Di SITKA, guru bisa memantau absensi siswa, jurnal aktivitas, hingga grafik ketercapaian perkembangan anak dalam satu tampilan yang rapi.",
+        "Tantangan utama di SITKA adalah membuat data perkembangan siswa mudah dibaca oleh guru dan orang tua lewat visualisasi yang bersih.",
+      ],
+    },
+    {
+      id: 'experience',
+      keys: ['gojek', 'pajak', 'ditjen', 'lab', 'assistant', 'asisten', 'experience', 'pengalaman', 'magang', 'intern', 'kerja dimana'],
+      en: [
+        "I've held 4 roles: International Research Intern at USM Malaysia (2026), Community Leader Intern at Gojek Bandung (2025), Data Analyst Intern at Ditjen Pajak Kanwil Jabar II (2024–2025), and Physics Lab Assistant at UIN SGD (2024).",
+        "My background spans data analysis (taxpayer compliance dashboards at Ditjen Pajak), community operations (Gojek Bandung), research (USM), and teaching (Physics Lab Assistant).",
+        "Each internship sharpened a different muscle — data storytelling at Ditjen Pajak, community execution at Gojek, and engineering + research at USM.",
+      ],
+      idReplies: [
+        "Aku punya 4 pengalaman utama: International Research Intern di USM Malaysia (2026), Community Leader Intern di Gojek Bandung (2025), Data Analyst Intern di Ditjen Pajak Kanwil Jabar II (2024–2025), dan Asisten Lab Fisika di UIN SGD (2024).",
+        "Pengalamanku mencakup analisis data kepatuhan pajak di Ditjen Pajak, program komunitas merchant di Gojek Bandung, asisten praktikum fisika, hingga riset komputasi di USM.",
+        "Tiap pengalaman melatih sisi yang berbeda: olah data & dashboard eksekutif di Ditjen Pajak, komunikasi lapangan di Gojek, dan simulasi komputasi di USM.",
+      ],
+    },
+    {
+      id: 'education',
+      keys: ['kuliah', 'kampus', 'unibi', 'uin', 'education', 'pendidikan', 's.kom', 's.si', 'jurusan', 'degree', 'study'],
+      en: [
+        "I'm pursuing a double degree: Information Systems (S.Kom) at UNIBI (2022–2026) and Computational Physics (S.Si) at UIN Sunan Gunung Djati (2023–now), plus Physics study abroad at USM (2026).",
+        "Taking Information Systems and Computational Physics in parallel lets me bridge software architecture with scientific computing.",
+      ],
+      idReplies: [
+        "Aku menempuh kuliah double-major: Sistem Informasi (S.Kom) di UNIBI (2022–2026) dan Fisika Komputasi (S.Si) di UIN Sunan Gunung Djati (2023–sekarang), plus program study abroad di USM Malaysia (2026).",
+        "Kombinasi Sistem Informasi dan Fisika Komputasi bikin aku nyaman kerja di persimpangan software engineering dan pemodelan data.",
+      ],
+    },
+    {
+      id: 'stack',
+      keys: ['stack', 'skill', 'tool', 'tech', 'bahasa', 'framework', 'next', 'react', 'astro', 'typescript', 'python', 'opencv', 'postgres', 'bisa apa'],
+      en: [
+        "On the web side: TypeScript, Next.js, React, Astro, Tailwind CSS, Node.js, PostgreSQL, and REST APIs. On the data & vision side: Python, OpenCV, NumPy, and signal processing.",
+        "My daily toolkit pairs modern full-stack web tools (TypeScript, Next.js, React, PostgreSQL) with Python-based data analysis and computer vision (OpenCV, NumPy).",
+        "I pick tools that ship cleanly and stay maintainable — mostly TypeScript + Next.js/Astro for web UI, and Python for data pipelines & physics simulations.",
+      ],
+      idReplies: [
+        "Di sisi web: TypeScript, Next.js, React, Astro, Tailwind, Node.js, PostgreSQL, dan REST API. Di sisi data & vision: Python, OpenCV, NumPy, serta signal processing.",
+        "Toolkit sehari-hari aku menggabungkan full-stack web modern (TypeScript, Next.js, PostgreSQL) dengan Python untuk analisis data, komputasi fisika, dan computer vision.",
+        "Aku terbiasa pakai TypeScript + React/Next.js/Astro untuk antarmuka yang cepat, dan Python (NumPy/OpenCV) untuk olah data maupun eksperimen computer vision.",
+      ],
+    },
+    {
+      id: 'community',
+      keys: ['speak', 'speaker', 'bicara', 'komunitas', 'community', 'diplomacy', 'webtizen', 'jabar', 'organisasi', 'lead', 'leadership'],
+      en: [
+        "I'd love to! I serve as Deputy Chair at Indonesian Youth Diplomacy — West Java and founded Webtizen.id, where I run digital-literacy programs for Indonesian youth.",
+        "Outside coding, I'm active in youth diplomacy and digital literacy — previously Public Relations at Jabar Bergerak Zillenial (2023–2024) and currently Deputy Chair at IYD West Java & Founder of Webtizen.id.",
+      ],
+      idReplies: [
+        "Dengan senang hati! Aku menjabat sebagai Deputy Chair di Indonesian Youth Diplomacy — West Java dan mendirikan Webtizen.id untuk program literasi digital anak muda.",
+        "Di luar ngoding, aku aktif memimpin komunitas: sebelumnya Public Relations di Jabar Bergerak Zillenial (2023–2024), dan sekarang Deputy Chair IYD West Java serta Founder Webtizen.id.",
+      ],
+    },
+    {
+      id: 'github',
+      keys: ['github', 'repo', 'commit', 'contribution', 'kontribusi', '444', 'open source', 'code'],
+      en: [
+        "I've logged 444 GitHub contributions in the last year at @workhendry20-creator — covering web apps, physics simulations, coursework, and computer-vision notebooks.",
+        "Check out github.com/workhendry20-creator! Everything from SITKA and Kang Iky to camera-vision experiments starts as a repo there.",
+      ],
+      idReplies: [
+        "Selama setahun terakhir tercatat 444 kontribusi di GitHub @workhendry20-creator — mulai dari proyek web, simulasi fisika, sampai notebook computer vision.",
+        "Bisa langsung mampir ke github.com/workhendry20-creator — semua eksperimen dan proyekku berawal dari repo di sana.",
+      ],
+    },
+    {
+      id: 'contact',
+      keys: ['contact', 'email', 'threads', 'linkedin', 'instagram', 'hubungi', 'kontak', 'reach', 'dm'],
+      en: [
+        "Best way to reach me is email at workhendry20@gmail.com — I usually reply within a day. You can also connect via LinkedIn, Threads, Instagram, or GitHub in the Contact section below.",
+        "Drop me a line at workhendry20@gmail.com or click any of the social pills in the Contact section (or hover my avatar on the bottom-left!).",
+      ],
+      idReplies: [
+        "Cara paling cepat lewat email ke workhendry20@gmail.com — biasanya aku balas dalam 1×24 jam. Bisa juga lewat LinkedIn, Threads, Instagram, atau GitHub di bagian Contact.",
+        "Langsung kirim pesan ke workhendry20@gmail.com aja, atau klik pill sosmed di section Contact (bisa juga hover avatar aku di pojok kiri bawah!).",
+      ],
+    },
+  ];
+
+  const FALLBACK_EN = [
+    "Good question! I'm Hendry, a Web Developer & Data Analyst in Bandung (Information Systems & Computational Physics). Ask me about USM PhysX Lab, SITKA, Kandang Kang Iky, my internships, or 2026 junior roles.",
+    "I might not have a specific note on that, but I can tell you about my 4 featured projects, internships at USM/Gojek/Ditjen Pajak, or my tech stack. Or email me at workhendry20@gmail.com!",
+    "Interesting! If you'd like to discuss something specific in detail, feel free to reach out directly at workhendry20@gmail.com — or ask about my projects, skills, or experience.",
+  ];
+
+  const FALLBACK_ID = [
+    "Pertanyaan menarik! Aku Hendry, Web Developer & Data Analyst di Bandung (Sistem Informasi & Fisika Komputasi). Kamu bisa tanya soal USM PhysX Lab, SITKA, Kandang Kang Iky, pengalaman magang, atau lowongan 2026.",
+    "Untuk detail spesifik itu, kamu bisa langsung hubungi aku lewat workhendry20@gmail.com ya. Kalau mau tanya soal proyek, tech stack, atau pengalaman di USM/Gojek/Ditjen Pajak, langsung ketik aja!",
+    "Siap! Biar lebih pas, coba tanya tentang proyek (Kandang Kang Iky, PhysX Lab, SITKA), pengalaman kerja, pendidikan, atau ketersediaan kerja junior di 2026.",
+  ];
+
+  const ID_MARKERS = ['apa', 'siapa', 'bagaimana', 'gimana', 'kenapa', 'kapan', 'dimana', 'berapa', 'bisa', 'gue', 'aku', 'kamu', 'yang', 'untuk', 'tentang', 'soal', 'proyek', 'kerja', 'kuliah', 'magang', 'halo', 'hai', 'tolong', 'dong', 'nih', 'ya'];
+  const lastReplyIdx = new Map<string, number>();
+
+  function isIndonesian(text: string): boolean {
+    const words = text.toLowerCase().split(/\W+/);
+    return words.some((w) => ID_MARKERS.includes(w));
+  }
+
+  function pickNonRepeating(key: string, options: string[]): string {
+    if (options.length === 1) return options[0];
+    const prev = lastReplyIdx.get(key) ?? -1;
+    let next = Math.floor(Math.random() * options.length);
+    if (next === prev) next = (prev + 1) % options.length;
+    lastReplyIdx.set(key, next);
+    return options[next];
+  }
+
+  function getReply(question: string): string {
+    const q = question.toLowerCase();
+    const useId = isIndonesian(q);
+
+    let bestIntent: Intent | null = null;
+    let bestScore = 0;
+
+    for (const intent of INTENTS) {
+      let score = 0;
+      for (const k of intent.keys) {
+        if (q.includes(k)) score += k.length > 4 ? 2 : 1;
+      }
+      if (score > bestScore) {
+        bestScore = score;
+        bestIntent = intent;
+      }
+    }
+
+    if (bestIntent) {
+      const pool = useId ? bestIntent.idReplies : bestIntent.en;
+      return pickNonRepeating(`${bestIntent.id}:${useId ? 'id' : 'en'}`, pool);
+    }
+
+    return pickNonRepeating(useId ? 'fallback:id' : 'fallback:en', useId ? FALLBACK_ID : FALLBACK_EN);
+  }
+
+  function setPopupOpen(open: boolean) {
+    if (!popup || !viewBtn || !viewLabel) return;
+    popup.hidden = !open;
+    viewBtn.setAttribute('aria-expanded', String(open));
+    viewBtn.classList.toggle('is-open', open);
+    viewLabel.textContent = open ? 'Hide chat' : 'View chat';
+    if (open) {
+      if (dockForm) dockForm.hidden = false;
+      viewBtn.hidden = false;
+      if (restoreBtn) restoreBtn.hidden = true;
+    }
+  }
+
+  function appendMessage(role: 'user' | 'assistant', text: string) {
+    if (!messagesEl) return;
+    const bubble = document.createElement('div');
+    bubble.className = `msg msg-${role}`;
+    const p = document.createElement('p');
+    p.textContent = text;
+    bubble.appendChild(p);
+    messagesEl.appendChild(bubble);
+    messagesEl.scrollTop = messagesEl.scrollHeight;
+    return bubble;
+  }
+
+  function askQuestion(raw: string) {
+    const text = raw.trim();
+    if (!text) return;
+    setPopupOpen(true);
+    appendMessage('user', text);
+    const typing = appendMessage('assistant', '...');
+    const reply = getReply(text);
+    setTimeout(() => {
+      if (typing) {
+        const p = typing.querySelector('p');
+        if (p) p.textContent = reply;
+      } else {
+        appendMessage('assistant', reply);
+      }
+      if (messagesEl) messagesEl.scrollTop = messagesEl.scrollHeight;
+    }, 260);
+  }
+
+  viewBtn?.addEventListener('click', () => {
+    setPopupOpen(Boolean(popup?.hidden));
+  });
+
+  closeBtn?.addEventListener('click', () => setPopupOpen(false));
+
+  quickBtn?.addEventListener('click', () => setPopupOpen(true));
+
+  collapseBtn?.addEventListener('click', () => {
+    setPopupOpen(false);
+    if (dockForm) dockForm.hidden = true;
+    if (viewBtn) viewBtn.hidden = true;
+    if (restoreBtn) restoreBtn.hidden = false;
+  });
+
+  restoreBtn?.addEventListener('click', () => {
+    if (dockForm) dockForm.hidden = false;
+    if (viewBtn) viewBtn.hidden = false;
+    if (restoreBtn) restoreBtn.hidden = true;
+  });
+
+  dockForm?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    if (!input) return;
+    const val = input.value;
+    input.value = '';
+    askQuestion(val);
+  });
+
+  suggestions.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const q = btn.dataset.question;
+      if (q) askQuestion(q);
+    });
+  });
+
+  window.addEventListener('hendry-ask', ((e: CustomEvent<{ question: string }>) => {
+    if (e.detail?.question) {
+      askQuestion(e.detail.question);
+    }
+  }) as EventListener);
+</script>
+
+<style>
+  .chat-dock-wrap {
+    position: fixed;
+    left: 50%;
+    bottom: 20px;
+    transform: translateX(-50%);
+    z-index: 50;
+    width: min(760px, calc(100vw - 32px));
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    pointer-events: none;
+  }
+
+  .chat-dock-wrap > * {
+    pointer-events: auto;
+  }
+
+  .view-chat-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background-color: var(--bg-primary);
+    color: var(--ink-secondary);
+    border: 1px solid var(--border-subtle);
+    border-radius: 999px;
+    padding: 7px 14px;
+    font-size: 12px;
+    font-weight: 500;
+    box-shadow: 0 6px 20px rgba(10, 10, 10, 0.08);
+    transition: color 0.15s ease, transform 0.15s ease;
+  }
+
+  .view-chat-pill:hover {
+    color: var(--ink-primary);
+    transform: translateY(-1px);
+  }
+
+  .view-chat-chevron {
+    display: inline-flex;
+    transition: transform 0.2s ease;
+  }
+
+  .view-chat-pill.is-open .view-chat-chevron {
+    transform: rotate(180deg);
+  }
+
+  .chat-popup {
+    width: 100%;
+    background-color: var(--bg-primary);
+    border: 1px solid var(--border-subtle);
+    border-radius: 24px;
+    box-shadow: 0 18px 48px rgba(10, 10, 10, 0.14);
+    padding: 16px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    max-height: 360px;
+  }
+
+  .chat-popup[hidden],
+  .chat-dock[hidden],
+  .view-chat-pill[hidden],
+  .dock-minimized[hidden] {
+    display: none;
+  }
+
+  .popup-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border-hairline);
+  }
+
+  .popup-identity {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .popup-avatar {
+    width: 28px;
+    height: 28px;
+    border-radius: 999px;
+    background-color: transparent;
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+
+  .popup-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transform: scale(1.24);
+  }
+
+  .popup-title {
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--ink-primary);
+    line-height: 1.2;
+  }
+
+  .popup-sub {
+    font-size: 9.5px;
+    letter-spacing: 0.8px;
+    color: var(--ink-secondary);
+  }
+
+  .popup-close {
+    width: 28px;
+    height: 28px;
+    border-radius: 999px;
+    color: var(--ink-secondary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .popup-close:hover {
+    background-color: var(--vy-panel);
+    color: var(--ink-primary);
+  }
+
+  .popup-messages {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    overflow-y: auto;
+    max-height: 185px;
+    padding-right: 4px;
+  }
+
+  .popup-messages :global(.msg) {
+    max-width: 85%;
+    padding: 10px 14px;
+    border-radius: 16px;
+    font-size: 13.5px;
+    line-height: 1.5;
+  }
+
+  .popup-messages :global(.msg-assistant) {
+    align-self: flex-start;
+    background-color: var(--vy-panel);
+    color: var(--ink-primary);
+  }
+
+  .popup-messages :global(.msg-user) {
+    align-self: flex-end;
+    background-color: var(--ink-primary);
+    color: var(--ink-inverse);
+  }
+
+  .popup-suggestions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding-top: 4px;
+  }
+
+  .suggestion-pill {
+    background-color: var(--vy-panel);
+    color: var(--ink-secondary);
+    border-radius: 999px;
+    padding: 6px 11px;
+    font-size: 11.5px;
+    transition: background-color 0.15s ease, color 0.15s ease;
+  }
+
+  .suggestion-pill:hover {
+    background-color: var(--vy-panel-2);
+    color: var(--ink-primary);
+  }
+
+  .chat-dock {
+    width: 100%;
+    background-color: var(--bg-primary);
+    border: 1px solid var(--border-subtle);
+    border-radius: 26px;
+    box-shadow: 0 12px 36px rgba(10, 10, 10, 0.09);
+    padding: 12px 14px 12px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .dock-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .dock-top-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .talking-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    background-color: var(--vy-panel);
+    border-radius: 999px;
+    padding: 4px 11px 4px 5px;
+    flex-shrink: 0;
+  }
+
+  .talking-avatar {
+    width: 20px;
+    height: 20px;
+    border-radius: 999px;
+    background-color: transparent;
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+
+  .talking-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transform: scale(1.24);
+  }
+
+  .talking-text {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--ink-primary);
+  }
+
+  .dock-meta {
+    font-size: 9.5px;
+    letter-spacing: 0.7px;
+    color: var(--ink-secondary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .dock-collapse {
+    width: 26px;
+    height: 26px;
+    border-radius: 999px;
+    color: var(--ink-secondary);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .dock-collapse:hover {
+    background-color: var(--vy-panel);
+    color: var(--ink-primary);
+  }
+
+  .dock-input-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .dock-icon-btn {
+    width: 30px;
+    height: 30px;
+    border-radius: 999px;
+    color: var(--ink-secondary);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .dock-icon-btn:hover {
+    background-color: var(--vy-panel);
+    color: var(--ink-primary);
+  }
+
+  .dock-input {
+    flex: 1;
+    min-width: 0;
+    border: none;
+    outline: none;
+    background: transparent;
+    font-family: var(--font-sans);
+    font-size: 14px;
+    color: var(--ink-primary);
+  }
+
+  .dock-input::placeholder {
+    color: var(--ink-secondary);
+  }
+
+  .dock-right-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .dock-send-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 999px;
+    background-color: var(--ink-primary);
+    color: var(--ink-inverse);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: opacity 0.15s ease;
+  }
+
+  .dock-send-btn:hover {
+    opacity: 0.85;
+  }
+
+  .dock-minimized {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background-color: var(--bg-primary);
+    border: 1px solid var(--border-subtle);
+    border-radius: 999px;
+    padding: 8px 14px 8px 8px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--ink-primary);
+    box-shadow: 0 10px 28px rgba(10, 10, 10, 0.1);
+  }
+
+  @media (max-width: 768px) {
+    .chat-dock-wrap {
+      bottom: 12px;
+      width: calc(100vw - 24px);
+    }
+
+    .dock-meta {
+      display: none;
+    }
+
+    .chat-dock {
+      border-radius: 22px;
+      padding: 10px 12px;
+    }
+
+    .dock-input {
+      font-size: 13px;
+    }
+  }
+</style>

@@ -1,0 +1,180 @@
+---
+import Icon from './Icon.astro';
+---
+
+<section id="about" class="section-shell">
+  <div class="about-panel">
+    <div class="panel-head">
+      <div class="head-left">
+        <Icon name="user" size={20} />
+        <h2 class="panel-title">About</h2>
+      </div>
+      <span class="panel-meta mono">01 / BANDUNG, ID · GMT+7</span>
+    </div>
+
+    <div class="about-card">
+      <div class="about-intro-row">
+        <h3 class="about-heading">The short version.</h3>
+        <p class="hand-note hand">science logic, product craft</p>
+      </div>
+
+      <p class="lead-paragraph">
+        I work where two disciplines meet: the rigor of computational physics and the pragmatism of information systems. That pairing is why I can model a dataset and then ship the interface that makes it useful.
+      </p>
+
+      <div class="about-columns">
+        <p class="body-paragraph">
+          From responsive web components to computer-vision pipelines, I integrate modern engineering practice and AI-assisted workflows to build software that holds up under real use.
+        </p>
+        <p class="body-paragraph">
+          Outside the editor I lead people: Deputy Chair at Indonesian Youth Diplomacy West Java and founder of Webtizen.id, where I run digital-literacy programs for Indonesian youth.
+        </p>
+      </div>
+
+      <div class="about-footer">
+        <span class="signature-icon" aria-hidden="true">
+          <Icon name="pen-tool" size={14} />
+        </span>
+        <p class="signature">Currently in Bandung — open to relocation and remote teams.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .about-panel {
+    width: 100%;
+    background-color: var(--vy-panel);
+    border-radius: var(--radius-2xl);
+    padding: 22px 24px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .panel-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 18px;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .head-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--ink-primary);
+  }
+
+  .panel-title {
+    font-size: 20px;
+    font-weight: 500;
+    letter-spacing: -0.5px;
+  }
+
+  .panel-meta {
+    font-size: 11px;
+    letter-spacing: 0.8px;
+    color: var(--ink-secondary);
+  }
+
+  .about-card {
+    background-color: var(--bg-primary);
+    border-radius: 18px;
+    padding: 26px 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .about-intro-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  .about-heading {
+    font-size: 30px;
+    font-weight: 600;
+    letter-spacing: -1px;
+    color: var(--ink-primary);
+  }
+
+  .hand-note {
+    font-size: 21px;
+    line-height: 1.15;
+    color: var(--ink-secondary);
+  }
+
+  .lead-paragraph {
+    max-width: 820px;
+    font-size: 21px;
+    line-height: 1.48;
+    letter-spacing: -0.4px;
+    color: var(--ink-primary);
+  }
+
+  .about-columns {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 40px;
+  }
+
+  .body-paragraph {
+    font-size: 14.5px;
+    line-height: 1.8;
+    color: var(--ink-secondary);
+  }
+
+  .about-footer {
+    border-top: 1px solid var(--border-hairline);
+    padding-top: 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .signature-icon {
+    color: var(--accent-orange);
+    display: inline-flex;
+    flex-shrink: 0;
+  }
+
+  .signature {
+    font-size: 13px;
+    color: var(--ink-secondary);
+  }
+
+  @media (max-width: 768px) {
+    .about-panel {
+      padding: 18px;
+      border-radius: 20px;
+    }
+
+    .about-card {
+      padding: 20px;
+      gap: 16px;
+    }
+
+    .about-heading {
+      font-size: 22px;
+      letter-spacing: -0.6px;
+    }
+
+    .lead-paragraph {
+      font-size: 17px;
+    }
+
+    .about-columns {
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    .body-paragraph {
+      font-size: 13.5px;
+    }
+  }
+</style>

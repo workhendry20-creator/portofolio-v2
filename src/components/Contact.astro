@@ -1,0 +1,333 @@
+---
+import Icon from './Icon.astro';
+import { SOCIAL_LINKS } from '../data/portfolio';
+---
+
+<section id="contact" class="section-shell">
+  <div class="contact-panel">
+    <div class="panel-head">
+      <div class="head-left">
+        <Icon name="at-sign" size={20} />
+        <h2 class="panel-title">Contact</h2>
+      </div>
+      <span class="panel-meta mono" id="bandung-clock">BANDUNG, ID · GMT+7</span>
+    </div>
+
+    <div class="contact-card">
+      <div class="open-badge">
+        <span class="dot" aria-hidden="true"></span>
+        <span class="badge-label mono">OPEN FOR JUNIOR ROLES — 2026</span>
+      </div>
+
+      <h3 class="contact-heading">Let's build something meaningful for society.</h3>
+
+      <p class="contact-copy">
+        I'm looking for an entry-level to junior Web Developer or Data Analyst role on a team that takes craft seriously. Send a message and I'll reply within a day.
+      </p>
+
+      <div class="contact-actions">
+        <a href="mailto:workhendry20@gmail.com" class="email-btn">
+          <Icon name="mail" size={15} />
+          <span>workhendry20@gmail.com</span>
+        </a>
+        <button type="button" class="copy-email-btn" id="copy-email-btn" aria-label="Copy email address">
+          <Icon name="copy" size={15} />
+          <span id="copy-email-label">Copy</span>
+        </button>
+        <button type="button" class="resume-btn" data-open-cv>
+          <Icon name="download" size={15} />
+          <span>Download CV</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="find-me-card">
+      <div class="find-head">
+        <Icon name="at-sign" size={17} />
+        <h3 class="find-title">Find me on</h3>
+      </div>
+
+      <div class="social-links">
+        {SOCIAL_LINKS.map((item) => (
+          <a
+            href={item.href}
+            target={item.href.startsWith('http') ? '_blank' : undefined}
+            rel={item.href.startsWith('http') ? 'noopener noreferrer' : undefined}
+            class="social-pill"
+            data-tip={item.tip}
+          >
+            <Icon name={item.icon} size={15} />
+            <span>{item.label}</span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  const clockEl = document.getElementById('bandung-clock');
+  function updateClock() {
+    if (!clockEl) return;
+    try {
+      const now = new Date().toLocaleTimeString('en-GB', {
+        timeZone: 'Asia/Jakarta',
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: false,
+      });
+      clockEl.textContent = `BANDUNG, ID · ${now} WIB`;
+    } catch {
+      clockEl.textContent = 'BANDUNG, ID · GMT+7';
+    }
+  }
+  updateClock();
+  setInterval(updateClock, 30000);
+
+  const copyBtn = document.getElementById('copy-email-btn');
+  const copyLabel = document.getElementById('copy-email-label');
+  copyBtn?.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText('workhendry20@gmail.com');
+      if (copyLabel) {
+        copyLabel.textContent = 'Copied!';
+        setTimeout(() => {
+          copyLabel.textContent = 'Copy';
+        }, 1600);
+      }
+    } catch {
+      // ignore clipboard error
+    }
+  });
+</script>
+
+<style>
+  .contact-panel {
+    width: 100%;
+    background-color: var(--vy-panel);
+    border-radius: var(--radius-2xl);
+    padding: 22px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .panel-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 2px;
+    gap: 12px;
+  }
+
+  .head-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--ink-primary);
+  }
+
+  .panel-title {
+    font-size: 20px;
+    font-weight: 500;
+    letter-spacing: -0.5px;
+  }
+
+  .panel-meta {
+    font-size: 11px;
+    letter-spacing: 0.8px;
+    color: var(--ink-secondary);
+  }
+
+  .contact-card {
+    background-color: var(--bg-primary);
+    border-radius: 18px;
+    padding: 28px 30px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 18px;
+  }
+
+  .open-badge {
+    background-color: var(--ink-wash);
+    border-radius: 999px;
+    padding: 7px 12px;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+  }
+
+  .dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background-color: var(--status-online);
+  }
+
+  .badge-label {
+    font-size: 10px;
+    letter-spacing: 0.8px;
+    color: var(--ink-secondary);
+  }
+
+  .contact-heading {
+    max-width: 760px;
+    font-size: 34px;
+    font-weight: 500;
+    line-height: 1.15;
+    letter-spacing: -1.4px;
+    color: var(--ink-primary);
+  }
+
+  .contact-copy {
+    max-width: 620px;
+    font-size: 15px;
+    line-height: 1.65;
+    color: var(--ink-secondary);
+  }
+
+  .contact-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding-top: 6px;
+    flex-wrap: wrap;
+  }
+
+  .email-btn,
+  .copy-email-btn,
+  .resume-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    border-radius: 999px;
+    padding: 13px 20px;
+    font-size: 14px;
+    font-weight: 500;
+    letter-spacing: -0.2px;
+    transition: opacity 0.15s ease, background-color 0.15s ease;
+  }
+
+  .email-btn {
+    background-color: var(--ink-primary);
+    color: var(--ink-inverse);
+  }
+
+  .copy-email-btn {
+    background-color: var(--vy-panel);
+    color: var(--ink-primary);
+  }
+
+  .copy-email-btn:hover {
+    background-color: var(--vy-panel-2);
+  }
+
+  .resume-btn {
+    border: 1px solid var(--border-subtle);
+    color: var(--ink-primary);
+  }
+
+  .email-btn:hover,
+  .resume-btn:hover {
+    opacity: 0.85;
+  }
+
+  .find-me-card {
+    background-color: var(--bg-primary);
+    border-radius: 18px;
+    padding: 20px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .find-head {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    color: var(--ink-primary);
+  }
+
+  .find-title {
+    font-size: 16px;
+    font-weight: 500;
+    letter-spacing: -0.3px;
+  }
+
+  .social-links {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .social-pill {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    background-color: var(--vy-panel);
+    border: 1px solid var(--border-subtle);
+    border-radius: 999px;
+    padding: 9px 14px;
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: -0.2px;
+    color: var(--ink-primary);
+    transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+  }
+
+  .social-pill::after {
+    content: attr(data-tip);
+    position: absolute;
+    left: 50%;
+    bottom: calc(100% + 8px);
+    transform: translate(-50%, 4px);
+    background-color: var(--ink-primary);
+    color: var(--ink-inverse);
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 400;
+    letter-spacing: 0.2px;
+    white-space: nowrap;
+    padding: 5px 9px;
+    border-radius: 8px;
+    box-shadow: 0 6px 18px rgba(10, 10, 10, 0.16);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 0.15s ease, transform 0.15s ease, visibility 0.15s ease;
+    z-index: 20;
+  }
+
+  .social-pill:hover,
+  .social-pill:focus-visible {
+    background-color: var(--bg-primary);
+    border-color: var(--ink-primary);
+    transform: translateY(-1px);
+  }
+
+  .social-pill:hover::after,
+  .social-pill:focus-visible::after {
+    opacity: 1;
+    visibility: visible;
+    transform: translate(-50%, 0);
+  }
+
+  @media (max-width: 768px) {
+    .contact-panel {
+      padding: 18px;
+      border-radius: 20px;
+    }
+
+    .contact-card {
+      padding: 20px;
+    }
+
+    .contact-heading {
+      font-size: 24px;
+      letter-spacing: -0.8px;
+    }
+  }
+</style>

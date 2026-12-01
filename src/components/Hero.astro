@@ -1,0 +1,402 @@
+---
+import Icon from './Icon.astro';
+import { ASK_CHIPS } from '../data/portfolio';
+---
+
+<section id="hero" class="hero">
+  <div class="profile-panel">
+    <div class="avatar-row">
+      <div class="avatar-tile">
+        <img src="/images/avatar.webp" alt="Hendry Bambang Siswanto" width="224" height="224" />
+      </div>
+
+      <div class="hero-actions">
+        <button type="button" class="btn-primary" data-open-cv>
+          <Icon name="download" size={16} />
+          <span>Download CV</span>
+        </button>
+        <button type="button" class="btn-secondary" id="share-profile-btn">
+          <Icon name="share" size={16} />
+          <span id="share-profile-label">Share</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="name-wrap">
+      <h1 class="hero-name">Hendry Bambang Siswanto</h1>
+    </div>
+
+    <div class="meta-wrap">
+      <span class="meta-icon" aria-hidden="true">
+        <Icon name="badge-check" size={18} />
+      </span>
+      <p class="hero-meta">Information System &amp; Physics · Bandung, Indonesia</p>
+    </div>
+
+    <div class="copy-wrap">
+      <p class="hero-copy">
+        Double-degree student in Information Systems and Computational Physics, bridging software engineering with analytical problem-solving. From building web apps to testing system reliability and analyzing data, I adapt quickly across roles. Open to entry-level, junior, or internship opportunities.
+      </p>
+    </div>
+
+    <div class="ask-wrap">
+      <div class="ask-panel">
+        <div class="ask-head">
+          <Icon name="messages-square" size={20} />
+          <h2 class="ask-label">Ask me about</h2>
+        </div>
+
+        <div class="ask-chips" role="list">
+          {ASK_CHIPS.map((chip, idx) => (
+            <button
+              type="button"
+              class="ask-chip"
+              data-answer={chip.answer}
+              data-idx={idx}
+              aria-expanded="false"
+            >
+              {chip.question}
+            </button>
+          ))}
+        </div>
+
+        <p class="ask-answer" id="ask-answer" hidden></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  document.querySelectorAll('[data-open-cv]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      window.dispatchEvent(new CustomEvent('open-cv-modal'));
+    });
+  });
+
+  const shareBtn = document.getElementById('share-profile-btn');
+  shareBtn?.addEventListener('click', () => {
+    window.dispatchEvent(new CustomEvent('open-share-modal'));
+  });
+
+  const chips = document.querySelectorAll<HTMLButtonElement>('.ask-chip');
+  const answerEl = document.getElementById('ask-answer');
+  chips.forEach((chip) => {
+    chip.addEventListener('click', () => {
+      const question = chip.textContent?.trim();
+      if (question) {
+        window.dispatchEvent(new CustomEvent('hendry-ask', { detail: { question } }));
+      }
+      const isSelected = chip.classList.contains('is-selected');
+      chips.forEach((c) => {
+        c.classList.remove('is-selected');
+        c.setAttribute('aria-expanded', 'false');
+      });
+      if (!isSelected && answerEl) {
+        chip.classList.add('is-selected');
+        chip.setAttribute('aria-expanded', 'true');
+        answerEl.textContent = chip.dataset.answer ?? '';
+        answerEl.hidden = false;
+      } else if (answerEl) {
+        answerEl.hidden = true;
+      }
+    });
+  });
+</script>
+
+<style>
+  .hero {
+    width: 100%;
+    padding: 40px var(--container-px) 72px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    background-color: var(--bg-primary);
+  }
+
+  .profile-panel {
+    width: 100%;
+    background-color: var(--vy-panel);
+    border-radius: var(--radius-panel);
+    padding: 52px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .avatar-row {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 24px;
+  }
+
+  .avatar-tile {
+    width: 224px;
+    height: 224px;
+    border-radius: 9999px;
+    background-color: transparent;
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+
+  .avatar-tile img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transform: scale(1.24);
+  }
+
+  .hero-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding-top: 36px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+
+  .btn-primary,
+  .btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    border-radius: 999px;
+    padding: 12px 20px;
+    font-size: 15px;
+    font-weight: 500;
+    letter-spacing: -0.2px;
+    transition: opacity 0.15s ease, background-color 0.15s ease;
+  }
+
+  .btn-primary {
+    background-color: var(--ink-primary);
+    color: var(--ink-inverse);
+  }
+
+  .btn-primary:hover {
+    opacity: 0.88;
+  }
+
+  .btn-secondary {
+    background-color: var(--vy-panel-2);
+    color: var(--ink-secondary);
+  }
+
+  .btn-secondary:hover {
+    color: var(--ink-primary);
+  }
+
+  .name-wrap {
+    padding-top: 44px;
+  }
+
+  .hero-name {
+    font-size: 84px;
+    font-weight: 500;
+    line-height: 1.05;
+    letter-spacing: -4px;
+    color: var(--ink-primary);
+  }
+
+  .meta-wrap {
+    padding-top: 18px;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+  }
+
+  .meta-icon {
+    color: var(--accent-orange);
+    display: inline-flex;
+    flex-shrink: 0;
+  }
+
+  .hero-meta {
+    font-size: 16.5px;
+    letter-spacing: -0.2px;
+    color: var(--ink-secondary);
+  }
+
+  .copy-wrap {
+    padding-top: 26px;
+  }
+
+  .hero-copy {
+    max-width: 880px;
+    font-size: 19px;
+    line-height: 1.62;
+    letter-spacing: -0.2px;
+    color: var(--ink-secondary);
+  }
+
+  .ask-wrap {
+    padding-top: 52px;
+  }
+
+  .ask-panel {
+    width: 100%;
+    background-color: var(--vy-panel-2);
+    border-radius: var(--radius-2xl);
+    padding: 26px 30px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .ask-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--ink-primary);
+  }
+
+  .ask-label {
+    font-size: 20px;
+    font-weight: 500;
+    letter-spacing: -0.5px;
+  }
+
+  .ask-chips {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .ask-chip {
+    background-color: var(--vy-chip);
+    color: var(--ink-primary);
+    border-radius: 999px;
+    padding: 13px 20px;
+    font-size: 14.5px;
+    letter-spacing: -0.1px;
+    text-align: left;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  .ask-chip:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(10, 10, 10, 0.06);
+  }
+
+  .ask-chip.is-selected {
+    outline: 1.5px solid var(--accent-orange);
+  }
+
+  .ask-answer {
+    margin-top: 4px;
+    padding: 14px 18px;
+    border-radius: 16px;
+    background-color: var(--bg-primary);
+    color: var(--ink-secondary);
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  @media (max-width: 960px) {
+    .hero-name {
+      font-size: 56px;
+      letter-spacing: -2.4px;
+    }
+  }
+
+  @media (max-width: 768px) {
+    .hero {
+      padding: 8px var(--container-px) 32px;
+    }
+
+    .intro-mark {
+      display: none;
+    }
+
+    .profile-panel {
+      border-radius: 24px;
+      padding: 20px 18px 22px;
+    }
+
+    .avatar-row {
+      display: contents;
+    }
+
+    .avatar-tile {
+      order: 1;
+      width: 96px;
+      height: 96px;
+      border-radius: 999px;
+    }
+
+    .name-wrap {
+      order: 2;
+      padding-top: 18px;
+    }
+
+    .meta-wrap {
+      order: 3;
+    }
+
+    .copy-wrap {
+      order: 4;
+      padding-top: 14px;
+    }
+
+    .hero-actions {
+      order: 5;
+      width: 100%;
+      padding-top: 20px;
+      justify-content: stretch;
+    }
+
+    .ask-wrap {
+      order: 6;
+      padding-top: 22px;
+    }
+
+    .btn-primary,
+    .btn-secondary {
+      flex: 1;
+      justify-content: center;
+      padding: 11px 14px;
+      font-size: 13.5px;
+    }
+
+    .name-wrap {
+      padding-top: 18px;
+    }
+
+    .hero-name {
+      font-size: 36px;
+      letter-spacing: -1.4px;
+    }
+
+    .hero-meta {
+      font-size: 13px;
+    }
+
+    .copy-wrap {
+      padding-top: 14px;
+    }
+
+    .hero-copy {
+      font-size: 14px;
+    }
+
+    .ask-wrap {
+      padding-top: 22px;
+    }
+
+    .ask-panel {
+      padding: 18px;
+      border-radius: 20px;
+    }
+
+    .ask-label {
+      font-size: 17px;
+    }
+
+    .ask-chip {
+      width: 100%;
+      padding: 11px 15px;
+      font-size: 13px;
+    }
+  }
+</style>

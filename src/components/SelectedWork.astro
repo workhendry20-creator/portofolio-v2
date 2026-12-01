@@ -1,0 +1,410 @@
+---
+import Icon from './Icon.astro';
+import ProjectMockupCard from './ProjectMockupCard.astro';
+import { PROJECTS } from '../data/portfolio';
+---
+
+<section id="work" class="section-shell">
+  <div class="work-panel">
+    <div class="panel-head">
+      <div class="head-left">
+        <Icon name="folder" size={20} />
+        <h2 class="panel-title">Selected work</h2>
+      </div>
+      <span class="panel-meta mono">02 / RESEARCH → PRODUCT → SHIP</span>
+    </div>
+
+    <div class="work-carousel">
+      <div class="carousel-viewport" id="work-viewport">
+        {PROJECTS.map((project, idx) => (
+          <button
+            type="button"
+            class="project-card"
+            data-project-trigger={idx}
+            aria-label={`Open case study for ${project.title}`}
+          >
+            <ProjectMockupCard
+              src={project.image}
+              alt={project.title}
+              theme={project.theme}
+              windowMode={project.windowMode}
+            />
+            <div class="card-body">
+              <div class="body-top">
+                <div class="num-wrap">
+                  <span class="num mono">{project.num}</span>
+                  <span class="year mono">{project.year}</span>
+                </div>
+                <Icon name="arrow-up-right" size={15} />
+              </div>
+              <h3 class="project-title">{project.title}</h3>
+              <p class="project-subtitle mono">{project.subtitle}</p>
+              <p class="project-desc">{project.desc}</p>
+              <div class="tags">
+                {project.tags.map((tag) => (
+                  <span class="tag mono">{tag}</span>
+                ))}
+              </div>
+            </div>
+          </button>
+        ))}
+      </div>
+
+      <div class="controls">
+        <div class="indicator">
+          <span class="current mono" id="work-current">01</span>
+          <span class="total mono">/ 0{PROJECTS.length}</span>
+          <div class="bars" aria-hidden="true">
+            {PROJECTS.map((_, idx) => (
+              <span class:list={['bar', { 'is-active': idx === 0 }]} data-bar={idx}></span>
+            ))}
+          </div>
+        </div>
+
+        <div class="arrows">
+          <button type="button" class="arrow-btn prev" id="work-prev" aria-label="Previous project">
+            <Icon name="chevron-left" size={16} />
+          </button>
+          <button type="button" class="arrow-btn next" id="work-next" aria-label="Next project">
+            <Icon name="chevron-right" size={16} />
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <a
+      href="https://github.com/workhendry20-creator"
+      target="_blank"
+      rel="noopener noreferrer"
+      class="more-work"
+    >
+      <div class="more-left">
+        <Icon name="github" size={15} />
+        <span class="more-text">
+          More experiments, coursework and camera-vision notebooks on GitHub
+        </span>
+      </div>
+      <span class="more-link mono">WORKHENDRY20-CREATOR ↗</span>
+    </a>
+  </div>
+</section>
+
+<script>
+  const viewport = document.getElementById('work-viewport');
+  const prevBtn = document.getElementById('work-prev');
+  const nextBtn = document.getElementById('work-next');
+  const currentEl = document.getElementById('work-current');
+  const bars = document.querySelectorAll<HTMLElement>('.bars .bar');
+  const maxIdx = Math.max(0, bars.length - 1);
+  let activeIdx = 0;
+
+  function setActive(idx: number) {
+    activeIdx = Math.max(0, Math.min(maxIdx, idx));
+    if (currentEl) currentEl.textContent = `0${activeIdx + 1}`;
+    bars.forEach((b, i) => b.classList.toggle('is-active', i === activeIdx));
+  }
+
+  prevBtn?.addEventListener('click', () => {
+    const next = Math.max(0, activeIdx - 1);
+    setActive(next);
+    viewport?.scrollBy({ left: -498, behavior: 'smooth' });
+  });
+
+  nextBtn?.addEventListener('click', () => {
+    const next = Math.min(maxIdx, activeIdx + 1);
+    setActive(next);
+    viewport?.scrollBy({ left: 498, behavior: 'smooth' });
+  });
+
+  viewport?.addEventListener('scroll', () => {
+    const idx = Math.round(viewport.scrollLeft / 498);
+    setActive(idx);
+  });
+
+  document.querySelectorAll<HTMLButtonElement>('[data-project-trigger]').forEach((card) => {
+    card.addEventListener('click', () => {
+      const idx = Number(card.dataset.projectTrigger ?? 0);
+      window.dispatchEvent(new CustomEvent('open-project-modal', { detail: { index: idx } }));
+    });
+  });
+</script>
+
+<style>
+  .work-panel {
+    width: 100%;
+    background-color: var(--vy-panel);
+    border-radius: var(--radius-2xl);
+    padding: 22px 24px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .panel-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 18px;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .head-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--ink-primary);
+  }
+
+  .panel-title {
+    font-size: 20px;
+    font-weight: 500;
+    letter-spacing: -0.5px;
+  }
+
+  .panel-meta {
+    font-size: 11px;
+    letter-spacing: 0.8px;
+    color: var(--ink-secondary);
+  }
+
+  .work-carousel {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .carousel-viewport {
+    display: flex;
+    gap: 18px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+
+  .carousel-viewport::-webkit-scrollbar {
+    display: none;
+  }
+
+  .project-card {
+    flex: 0 0 480px;
+    background-color: var(--bg-primary);
+    border-radius: var(--radius-xl);
+    padding: 10px 10px 14px;
+    display: flex;
+    flex-direction: column;
+    text-align: left;
+    scroll-snap-align: start;
+    transition: transform 0.18s ease, box-shadow 0.18s ease;
+  }
+
+  .project-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 26px rgba(10, 10, 10, 0.06);
+  }
+
+  .plate {
+    width: 100%;
+    height: 262px;
+    border-radius: 10px;
+    background-color: var(--bg-muted-4);
+    overflow: hidden;
+  }
+
+  .plate img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transform: scale(1.08);
+    transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .project-card:hover .plate img {
+    transform: scale(1);
+  }
+
+  .card-body {
+    padding: 14px 4px 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .body-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .num-wrap {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+  }
+
+  .num {
+    font-size: 10px;
+    letter-spacing: 0.8px;
+    color: var(--accent-ink);
+  }
+
+  .year {
+    font-size: 9.5px;
+    letter-spacing: 0.8px;
+    color: var(--ink-secondary);
+  }
+
+  .project-title {
+    font-size: 22px;
+    font-weight: 500;
+    line-height: 1.15;
+    letter-spacing: -0.7px;
+    color: var(--ink-primary);
+  }
+
+  .project-subtitle {
+    font-size: 9.5px;
+    line-height: 1.5;
+    letter-spacing: 1px;
+    color: var(--ink-secondary);
+  }
+
+  .project-desc {
+    font-size: 13.5px;
+    line-height: 1.6;
+    color: var(--ink-secondary);
+  }
+
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding-top: 2px;
+  }
+
+  .tag {
+    border: 1px solid var(--border-subtle);
+    border-radius: 999px;
+    padding: 5px 10px;
+    font-size: 10px;
+    letter-spacing: 0.8px;
+    color: var(--ink-secondary);
+  }
+
+  .controls {
+    padding-top: 2px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .indicator {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .current {
+    font-size: 10px;
+    letter-spacing: 0.8px;
+    color: var(--ink-primary);
+  }
+
+  .total {
+    font-size: 10px;
+    letter-spacing: 0.8px;
+    color: var(--ink-secondary);
+  }
+
+  .bars {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding-left: 4px;
+  }
+
+  .bar {
+    width: 22px;
+    height: 3px;
+    border-radius: 2px;
+    background-color: var(--bg-muted-8);
+    transition: background-color 0.2s ease;
+  }
+
+  .bar.is-active {
+    background-color: var(--ink-primary);
+  }
+
+  .arrows {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .arrow-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 999px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: opacity 0.15s ease;
+  }
+
+  .arrow-btn.prev {
+    border: 1px solid var(--border-subtle);
+    color: var(--ink-secondary);
+  }
+
+  .arrow-btn.next {
+    background-color: var(--ink-primary);
+    color: var(--ink-inverse);
+  }
+
+  .arrow-btn:hover {
+    opacity: 0.82;
+  }
+
+  .more-work {
+    margin-top: 20px;
+    border-top: 1px solid var(--border-hairline);
+    padding-top: 18px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .more-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--ink-primary);
+  }
+
+  .more-text {
+    font-size: 13.5px;
+    color: var(--ink-primary);
+  }
+
+  .more-link {
+    font-size: 10px;
+    letter-spacing: 0.9px;
+    color: var(--ink-secondary);
+  }
+
+  @media (max-width: 768px) {
+    .work-panel {
+      padding: 18px;
+      border-radius: 20px;
+    }
+
+    .project-card {
+      flex: 0 0 85%;
+    }
+
+    .plate {
+      height: 200px;
+    }
+  }
+</style>

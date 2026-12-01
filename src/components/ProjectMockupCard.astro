@@ -1,0 +1,179 @@
+---
+export type MockupTheme = 'olive' | 'emerald' | 'indigo' | 'ocean';
+export type WindowMode = 'light' | 'dark';
+
+interface Props {
+  src: string;
+  alt: string;
+  theme?: MockupTheme;
+  windowMode?: WindowMode;
+}
+
+const { src, alt, theme = 'olive', windowMode = 'light' } = Astro.props;
+const filterId = `grain-${theme}-${Math.random().toString(36).slice(2, 7)}`;
+---
+
+<div class:list={['mockup-backdrop', `theme-${theme}`]}>
+  <svg class="grain-overlay" aria-hidden="true">
+    <filter id={filterId}>
+      <feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="3" stitchTiles="stitch" />
+      <feColorMatrix type="saturate" values="0" />
+    </filter>
+    <rect width="100%" height="100%" filter={`url(#${filterId})`} />
+  </svg>
+
+  <div class:list={['macos-window', `mode-${windowMode}`]}>
+    <div class="macos-topbar" aria-hidden="true">
+      <span class="traffic-dot dot-red"></span>
+      <span class="traffic-dot dot-yellow"></span>
+      <span class="traffic-dot dot-green"></span>
+    </div>
+    <div class="macos-screen">
+      <img src={src} alt={alt} loading="lazy" />
+    </div>
+  </div>
+</div>
+
+<style>
+  .mockup-backdrop {
+    position: relative;
+    width: 100%;
+    height: 262px;
+    border-radius: 12px;
+    padding: 20px 20px 0;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+  }
+
+  .theme-olive {
+    background:
+      radial-gradient(circle at 18% 18%, rgba(234, 230, 215, 0.85), transparent 55%),
+      radial-gradient(circle at 85% 25%, rgba(110, 127, 94, 0.7), transparent 60%),
+      linear-gradient(135deg, #3b4b34 0%, #6e7f5e 48%, #e6e0ce 100%);
+  }
+
+  .theme-emerald {
+    background:
+      radial-gradient(circle at 15% 20%, rgba(207, 226, 216, 0.55), transparent 50%),
+      radial-gradient(circle at 85% 20%, rgba(29, 107, 83, 0.85), transparent 60%),
+      linear-gradient(135deg, #0c3b2e 0%, #1d6b53 52%, #b9d5c6 100%);
+  }
+
+  .theme-indigo {
+    background:
+      radial-gradient(circle at 20% 20%, rgba(199, 191, 230, 0.65), transparent 52%),
+      radial-gradient(circle at 82% 22%, rgba(79, 70, 229, 0.55), transparent 58%),
+      linear-gradient(135deg, #161b33 0%, #363062 52%, #b9b1df 100%);
+  }
+
+  .theme-ocean {
+    background:
+      radial-gradient(circle at 20% 18%, rgba(203, 226, 245, 0.75), transparent 52%),
+      radial-gradient(circle at 84% 24%, rgba(43, 98, 152, 0.75), transparent 60%),
+      linear-gradient(135deg, #123254 0%, #2b6298 52%, #b8d6ef 100%);
+  }
+
+  .grain-overlay {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0.2;
+    mix-blend-mode: overlay;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  .macos-window {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    height: 100%;
+    border-radius: 10px 10px 0 0;
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    border-bottom: none;
+    box-shadow: 0 18px 40px rgba(10, 10, 10, 0.22);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .macos-topbar {
+    height: 28px;
+    padding: 0 11px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+  }
+
+  .mode-light .macos-topbar {
+    background-color: rgba(255, 255, 255, 0.84);
+    border-bottom: 1px solid rgba(10, 10, 10, 0.06);
+  }
+
+  .mode-dark .macos-topbar {
+    background-color: rgba(23, 23, 23, 0.84);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .traffic-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+  }
+
+  .dot-red {
+    background-color: #ff5f56;
+  }
+
+  .dot-yellow {
+    background-color: #ffbd2e;
+  }
+
+  .dot-green {
+    background-color: #27c93f;
+  }
+
+  .macos-screen {
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+    background-color: var(--bg-primary);
+  }
+
+  .macos-screen img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top center;
+    transform: scale(1);
+    transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  :global(.project-card:hover) .macos-screen img {
+    transform: scale(1.05);
+  }
+
+  @media (max-width: 768px) {
+    .mockup-backdrop {
+      height: 204px;
+      padding: 14px 14px 0;
+    }
+
+    .macos-topbar {
+      height: 24px;
+      padding: 0 9px;
+      gap: 5px;
+    }
+
+    .traffic-dot {
+      width: 8px;
+      height: 8px;
+    }
+  }
+</style>

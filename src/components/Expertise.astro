@@ -1,0 +1,134 @@
+---
+import Icon from './Icon.astro';
+import { EXPERTISE } from '../data/portfolio';
+---
+
+<section id="expertise" class="section-shell">
+  <div class="tools-panel">
+    <div class="panel-head">
+      <div class="head-left">
+        <Icon name="wrench" size={20} />
+        <h2 class="panel-title">Tools I use</h2>
+      </div>
+      <span class="panel-meta mono">4 PRACTICES · ONE TOOLKIT</span>
+    </div>
+
+    <div class="expertise-grid">
+      {EXPERTISE.map((item) => (
+        <article class:list={['expertise-card', { 'is-bordered': item.bordered }]}>
+          <div class="cell-top">
+            <span class="cell-index mono">{item.index}</span>
+            <Icon name={item.icon} size={20} />
+          </div>
+          <h3 class="cell-title">{item.title}</h3>
+          <p class="cell-desc">{item.desc}</p>
+          <p class="cell-tags mono">{item.tags}</p>
+        </article>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .tools-panel {
+    width: 100%;
+    background-color: var(--vy-panel);
+    border-radius: var(--radius-2xl);
+    padding: 22px 24px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .panel-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 18px;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .head-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--ink-primary);
+  }
+
+  .panel-title {
+    font-size: 20px;
+    font-weight: 500;
+    letter-spacing: -0.5px;
+  }
+
+  .panel-meta {
+    font-size: 11px;
+    letter-spacing: 0.8px;
+    color: var(--ink-secondary);
+  }
+
+  .expertise-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+  }
+
+  .expertise-card {
+    background-color: var(--bg-primary);
+    border-radius: var(--radius-xl);
+    padding: 20px 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .expertise-card.is-bordered {
+    border: 1px solid var(--border-subtle);
+  }
+
+  .cell-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: var(--ink-primary);
+  }
+
+  .cell-index {
+    font-size: 10px;
+    letter-spacing: 1.2px;
+    color: var(--accent-ink);
+  }
+
+  .cell-title {
+    font-size: 21px;
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: -0.4px;
+    color: var(--ink-primary);
+  }
+
+  .cell-desc {
+    font-size: 13.5px;
+    line-height: 1.65;
+    color: var(--ink-secondary);
+  }
+
+  .cell-tags {
+    font-size: 10px;
+    line-height: 1.9;
+    letter-spacing: 0.7px;
+    color: var(--ink-secondary);
+  }
+
+  @media (max-width: 768px) {
+    .tools-panel {
+      padding: 18px;
+      border-radius: 20px;
+    }
+
+    .expertise-grid {
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+  }
+</style>

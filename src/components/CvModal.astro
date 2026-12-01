@@ -1,0 +1,279 @@
+---
+import Icon from './Icon.astro';
+import { CV_URL } from '../data/portfolio';
+---
+
+<div class="cv-backdrop" id="cv-modal-backdrop" hidden></div>
+<div
+  class="cv-shell"
+  id="cv-modal"
+  role="dialog"
+  aria-modal="true"
+  aria-label="Curriculum Vitae Preview"
+  hidden
+>
+  <div class="cv-card">
+    <div class="cv-toolbar">
+      <span class="cv-badge mono">CV PREVIEW · PDF</span>
+      <div class="cv-toolbar-actions">
+        <a
+          href={CV_URL}
+          download="CV - Hendry Bambang Siswanto.pdf"
+          class="cv-download-btn"
+          id="cv-download-btn"
+        >
+          <Icon name="download" size={15} />
+          <span>Download PDF</span>
+        </a>
+        <button type="button" class="cv-close-btn" id="cv-modal-close" aria-label="Close CV preview">
+          <Icon name="x" size={18} />
+        </button>
+      </div>
+    </div>
+
+    <div class="cv-frame-wrap" id="cv-frame-wrap" data-cv-url={CV_URL}>
+      <div class="cv-loading mono" id="cv-loading">Loading CV preview...</div>
+      <div class="cv-canvas-list" id="cv-canvas-list"></div>
+      <iframe
+        id="cv-iframe-fallback"
+        title="CV - Hendry Bambang Siswanto"
+        class="cv-iframe"
+        hidden
+      ></iframe>
+    </div>
+  </div>
+</div>
+
+<script>
+  const backdrop = document.getElementById('cv-modal-backdrop');
+  const modal = document.getElementById('cv-modal');
+  const closeBtn = document.getElementById('cv-modal-close');
+  const downloadBtn = document.getElementById('cv-download-btn');
+  const frameWrap = document.getElementById('cv-frame-wrap');
+  const loadingEl = document.getElementById('cv-loading');
+  const canvasList = document.getElementById('cv-canvas-list');
+  const iframeFallback = document.getElementById('cv-iframe-fallback') as HTMLIFrameElement | null;
+  const cvUrl = frameWrap?.dataset.cvUrl ?? '/cv-hendry-bambang.pdf';
+
+  let rendered = false;
+
+  async function renderPdfPages() {
+    if (rendered || !canvasList || !frameWrap) return;
+    try {
+      const pdfjsLib = await import(
+        /* @vite-ignore */ 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.8.69/build/pdf.min.mjs'
+      );
+      pdfjsLib.GlobalWorkerOptions.workerSrc =
+        'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.8.69/build/pdf.worker.min.mjs';
+
+      const pdf = await pdfjsLib.getDocument(cvUrl).promise;
+      const containerWidth = Math.max(280, frameWrap.clientWidth - 24);
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      canvasList.innerHTML = '';
+      for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
+        const page = await pdf.getPage(pageNum);
+        const baseViewport = page.getViewport({ scale: 1 });
+        const scale = containerWidth / baseViewport.width;
+        const viewport = page.getViewport({ scale: scale * dpr });
+
+        const canvas = document.createElement('canvas');
+        canvas.className = 'cv-page-canvas';
+        canvas.width = Math.floor(viewport.width);
+        canvas.height = Math.floor(viewport.height);
+        canvas.style.width = `${Math.floor(baseViewport.width * scale)}px`;
+        canvas.style.height = `${Math.floor(baseViewport.height * scale)}px`;
+
+        const ctx = canvas.getContext('2d');
+        if (ctx) {
+          await page.render({ canvasContext: ctx, viewport }).promise;
+        }
+        canvasList.appendChild(canvas);
+      }
+
+      if (loadingEl) loadingEl.hidden = true;
+      rendered = true;
+    } catch {
+      if (loadingEl) loadingEl.hidden = true;
+      if (iframeFallback) {
+        iframeFallback.src = `${cvUrl}#toolbar=0&navpanes=0&scrollbar=1&view=FitH`;
+        iframeFallback.hidden = false;
+      }
+    }
+  }
+
+  function openCvModal() {
+    if (!backdrop || !modal) return;
+    backdrop.hidden = false;
+    modal.hidden = false;
+    document.body.style.overflow = 'hidden';
+    downloadBtn?.focus();
+    renderPdfPages();
+  }
+
+  function closeCvModal() {
+    if (!backdrop || !modal) return;
+    backdrop.hidden = true;
+    modal.hidden = true;
+    document.body.style.overflow = '';
+  }
+
+  closeBtn?.addEventListener('click', closeCvModal);
+  backdrop?.addEventListener('click', closeCvModal);
+  modal?.addEventListener('click', (e) => {
+    if (e.target === modal) closeCvModal();
+  });
+
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && modal && !modal.hidden) {
+      closeCvModal();
+    }
+  });
+
+  window.addEventListener('open-cv-modal', openCvModal);
+</script>
+
+<style>
+  .cv-backdrop {
+    position: fixed;
+    inset: 0;
+    background-color: rgba(10, 10, 10, 0.45);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    z-index: 80;
+  }
+
+  .cv-shell {
+    position: fixed;
+    inset: 0;
+    z-index: 90;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+
+  .cv-backdrop[hidden],
+  .cv-shell[hidden],
+  .cv-loading[hidden],
+  .cv-iframe[hidden] {
+    display: none;
+  }
+
+  .cv-card {
+    width: min(860px, 100%);
+    height: min(88vh, 860px);
+    background-color: var(--bg-primary);
+    border: 1px solid var(--border-subtle);
+    border-radius: 24px;
+    box-shadow: 0 24px 64px rgba(10, 10, 10, 0.22);
+    padding: 16px 20px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .cv-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-shrink: 0;
+  }
+
+  .cv-badge {
+    font-size: 10.5px;
+    letter-spacing: 1px;
+    color: var(--ink-secondary);
+  }
+
+  .cv-toolbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .cv-download-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    background-color: var(--ink-primary);
+    color: var(--ink-inverse);
+    border-radius: 999px;
+    padding: 9px 16px;
+    font-size: 13px;
+    font-weight: 500;
+    transition: opacity 0.15s ease;
+  }
+
+  .cv-download-btn:hover {
+    opacity: 0.86;
+  }
+
+  .cv-close-btn {
+    width: 34px;
+    height: 34px;
+    border-radius: 999px;
+    background-color: var(--vy-panel);
+    color: var(--ink-primary);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .cv-frame-wrap {
+    flex: 1;
+    min-height: 0;
+    border-radius: 14px;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    border: 1px solid var(--border-subtle);
+    background-color: var(--vy-panel);
+    padding: 12px;
+  }
+
+  .cv-loading {
+    padding: 40px 16px;
+    text-align: center;
+    font-size: 11px;
+    letter-spacing: 0.8px;
+    color: var(--ink-secondary);
+  }
+
+  .cv-canvas-list {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .cv-canvas-list :global(.cv-page-canvas) {
+    display: block;
+    border-radius: 8px;
+    background-color: #ffffff;
+    box-shadow: 0 4px 16px rgba(10, 10, 10, 0.08);
+  }
+
+  .cv-iframe {
+    width: 100%;
+    height: 100%;
+    border: none;
+    display: block;
+  }
+
+  @media (max-width: 768px) {
+    .cv-shell {
+      padding: 12px;
+    }
+
+    .cv-card {
+      padding: 12px 14px 14px;
+      border-radius: 20px;
+      height: 86vh;
+    }
+
+    .cv-frame-wrap {
+      padding: 8px;
+    }
+  }
+</style>
