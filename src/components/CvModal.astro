@@ -57,32 +57,45 @@ import { CV_URL } from '../data/portfolio';
 
   let rendered = false;
 
+  async function loadPdfJs() {
+    const sources = [
+      {
+        lib: 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.8.69/build/pdf.min.mjs',
+        worker: 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.8.69/build/pdf.worker.min.mjs',
+      },
+      {
+        lib: 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.8.69/pdf.min.mjs',
+        worker: 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.8.69/pdf.worker.min.mjs',
+      },
+    ];
+    for (const src of sources) {
+      try {
+        const mod = await import(/* @vite-ignore */ src.lib);
+        mod.GlobalWorkerOptions.workerSrc = src.worker;
+        return mod;
+      } catch {
+        // try next CDN
+      }
+    }
+    throw new Error('Failed to load PDF.js');
+  }
+
   async function renderPdfPages() {
     if (rendered || !canvasList || !frameWrap) return;
     try {
-      const pdfjsLib = await import(
-        /* @vite-ignore */ 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.8.69/build/pdf.min.mjs'
-      );
-      pdfjsLib.GlobalWorkerOptions.workerSrc =
-        'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.8.69/build/pdf.worker.min.mjs';
-
+      const pdfjsLib = await loadPdfJs();
       const pdf = await pdfjsLib.getDocument(cvUrl).promise;
-      const containerWidth = Math.max(280, frameWrap.clientWidth - 24);
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const renderScale = 2;
 
       canvasList.innerHTML = '';
       for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
         const page = await pdf.getPage(pageNum);
-        const baseViewport = page.getViewport({ scale: 1 });
-        const scale = containerWidth / baseViewport.width;
-        const viewport = page.getViewport({ scale: scale * dpr });
+        const viewport = page.getViewport({ scale: renderScale });
 
         const canvas = document.createElement('canvas');
         canvas.className = 'cv-page-canvas';
         canvas.width = Math.floor(viewport.width);
         canvas.height = Math.floor(viewport.height);
-        canvas.style.width = `${Math.floor(baseViewport.width * scale)}px`;
-        canvas.style.height = `${Math.floor(baseViewport.height * scale)}px`;
 
         const ctx = canvas.getContext('2d');
         if (ctx) {
@@ -226,7 +239,11 @@ import { CV_URL } from '../data/portfolio';
     min-height: 0;
     border-radius: 14px;
     overflow-y: auto;
+    overflow-x: hidden;
     -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+    scroll-behavior: smooth;
+    touch-action: pan-y;
     border: 1px solid var(--border-subtle);
     background-color: var(--vy-panel);
     padding: 12px;
@@ -245,10 +262,14 @@ import { CV_URL } from '../data/portfolio';
     flex-direction: column;
     align-items: center;
     gap: 12px;
+    width: 100%;
   }
 
   .cv-canvas-list :global(.cv-page-canvas) {
     display: block;
+    width: 100%;
+    max-width: 780px;
+    height: auto;
     border-radius: 8px;
     background-color: #ffffff;
     box-shadow: 0 4px 16px rgba(10, 10, 10, 0.08);
